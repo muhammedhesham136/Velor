@@ -259,7 +259,7 @@ body.drawer-open .drawer{transform:none}
 <div class="mob-nav">
   <a href="index.html" class="wm" aria-label="Store"></a>
   <select class="inp" id="mobNav" aria-label="Section">
-    <option value="overview">Overview</option><option value="orders">Orders</option><option value="products">Products</option><option value="settings">Settings</option>
+    <option value="overview">Overview</option><option value="orders">Orders</option><option value="customers">Customers</option><option value="products">Products</option><option value="settings">Settings</option>
   </select>
 </div>
 
@@ -270,6 +270,7 @@ body.drawer-open .drawer{transform:none}
     <nav class="navlist" id="nav">
       <button data-v="overview" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Overview</button>
       <button data-v="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Orders<span class="badge" id="newBadge">0</span></button>
+      <button data-v="customers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.5c2.6.1 4.6 1.9 5.5 4.5"/></svg>Customers<span class="badge" id="leadBadge" title="New leads this week">0</span></button>
       <button data-v="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3a4 4 0 0 1-8 0Z"/></svg>Products</button>
       <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
     </nav>
@@ -313,6 +314,25 @@ body.drawer-open .drawer{transform:none}
         <div class="tbl-wrap"><table>
           <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>City</th><th>Items</th><th class="num">Total</th><th>Payment</th><th>Status</th></tr></thead>
           <tbody id="ordersBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section class="view" id="v-customers">
+      <div class="top">
+        <div><h1 class="chrome">Customers</h1><div class="sub">Everyone who made a profile or ordered — your leads list</div></div>
+        <button class="btn ghost" id="crmCsv">Export CSV</button>
+      </div>
+      <div class="grid-kpi" id="crmKpis"></div>
+      <div class="panel">
+        <div class="toolbar">
+          <div class="tabs" id="crmTabs"></div>
+          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="inp" id="crmQ" placeholder="Search name, phone, email, @"></label>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Name</th><th>Contact</th><th>Source</th><th>Joined</th><th class="num">Orders</th><th class="num">Spent</th><th>Stage</th></tr></thead>
+          <tbody id="crmBody"></tbody>
         </table></div>
       </div>
     </section>
@@ -392,7 +412,7 @@ body.drawer-open .drawer{transform:none}
 <aside class="drawer" id="drawer" aria-label="Order details"><header><span class="mono" id="dTitle">Order</span><button class="btn ghost sm" id="dClose">Close ✕</button></header><div class="content" id="dContent"></div><footer id="dFoot"></footer></aside>
 <div class="toast" id="toast"></div>
 
-<script src="assets/store.js?v=10"></script>
+<script src="assets/store.js?v=11"></script>
 <script>
 const S = window.VelorStore, $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -437,9 +457,12 @@ function render(){
   $('newBadge').textContent = orders.filter(o=>o.status==='new').length;
   $('newBadge').style.display = orders.some(o=>o.status==='new') ? '' : 'none';
   $('demoNote').style.display = orders.some(o=>o.demo) ? '' : 'none';
+  const newLeads = S.customers().filter(c => c.signedUp && Date.now()-c.signedUp < 7*DAY).length;
+  $('leadBadge').textContent = newLeads; $('leadBadge').style.display = newLeads ? '' : 'none';
   if(view==='overview') renderOverview(orders);
   if(view==='orders') renderOrders(orders);
   if(view==='products') renderProducts();
+  if(view==='customers') renderCrm();
   if(view==='settings') renderSettings();
 }
 
@@ -546,6 +569,53 @@ function renderOrders(orders){
 $('statusTabs').onclick = e => { const b = e.target.closest('button'); if(b){ fStatus = b.dataset.s; render(); } };
 $('q').oninput = e => { q = e.target.value; render(); };
 document.addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if(tr) openOrder(tr.dataset.id); });
+
+/* ===== Customers (CRM) ===== */
+const STAGE = {lead:'Lead', customer:'Customer', vip:'VIP'};
+const SOURCE = {signup:'Profile', order:'Order', google:'Google', instagram:'Instagram', tiktok:'TikTok'};
+const stagePill = c => `<span class="pill ${ {lead:'st-confirmed', customer:'st-delivered', vip:'st-new'}[c.stageAuto] }">${STAGE[c.stageAuto]}</span>`;
+let crmTab = 'all', crmQ = '';
+function renderCrm(){
+  const all = S.crm(), wk = Date.now() - 7*DAY;
+  const n = k => all.filter(c => c.stageAuto === k).length;
+  const tiles = [['People', all.length, 'in your list'], ['Leads', n('lead'), 'not ordered yet'], ['Customers', n('customer') + n('vip'), 'ordered at least once'], ['New this week', all.filter(c => (c.signedUp||c.created) > wk).length, 'joined in 7 days']];
+  $('crmKpis').innerHTML = tiles.map(t=>`<div class="panel kpi"><div class="mono">${t[0]}</div><div class="val chrome">${t[1]}</div><div class="delta">${t[2]}</div></div>`).join('');
+  const counts = {all:all.length, lead:n('lead'), customer:n('customer'), vip:n('vip'), news:all.filter(c=>c.newsletter).length};
+  $('crmTabs').innerHTML = [['all','All'],['lead','Leads'],['customer','Customers'],['vip','VIP'],['news','Wants drop alerts']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===crmTab}">${l}<span>${counts[k]}</span></button>`).join('');
+  const q = crmQ.toLowerCase();
+  const list = all.filter(c => (crmTab==='all' || (crmTab==='news' ? c.newsletter : c.stageAuto===crmTab)) && (!q || [c.name,c.phone,c.email,c.instagram,c.city].join(' ').toLowerCase().includes(q)));
+  $('crmBody').innerHTML = list.map(c => `<tr data-cid="${esc(c.id)}"><td>${esc(c.name||'—')}${c.demo?'<span class="demo-tag">DEMO</span>':''}<div class="muted">${esc(c.city||'')}</div></td>
+    <td>${esc(c.phone||'')}<div class="muted">${esc(c.email||'')}${c.instagram?` · @${esc(c.instagram)}`:''}</div></td>
+    <td>${SOURCE[c.source]||esc(c.source)}${c.newsletter?' <span class="mono" style="color:var(--glow)" title="Wants drop alerts">✦</span>':''}</td>
+    <td>${dateStr(c.signedUp||c.created)}</td><td class="num">${c.orders}</td><td class="num">${c.spent?fmt(c.spent):'—'}</td><td>${stagePill(c)}</td></tr>`).join('') || `<tr><td colspan="7" class="empty">No one here yet — profiles from the store appear here</td></tr>`;
+}
+$('crmTabs').onclick = e => { const b = e.target.closest('button'); if(b){ crmTab = b.dataset.k; renderCrm(); } };
+$('crmQ').oninput = e => { crmQ = e.target.value; renderCrm(); };
+document.addEventListener('click', e => { const tr = e.target.closest('tr[data-cid]'); if(tr) openCustomer(tr.dataset.cid); });
+function openCustomer(id){
+  const c = S.crm().find(x => x.id === id); if(!c) return;
+  const orders = S.orders().filter(o => S.normPhone(o.phone) === c.phone);
+  const wa = c.phone ? '2' + c.phone.replace(/^0/,'') : '';
+  $('dTitle').textContent = (STAGE[c.stageAuto] + ' · ' + (SOURCE[c.source]||c.source)).toUpperCase();
+  $('dContent').innerHTML = `
+    <div><h2 class="chrome">${esc(c.name||'—')}</h2><div style="color:var(--dim)">Joined ${dateStr(c.signedUp||c.created)}${c.lastSeen?` · last active ${dateStr(c.lastSeen)}`:''}</div></div>
+    <dl class="kv"><dt>Phone</dt><dd>${esc(c.phone||'—')}</dd><dt>Email</dt><dd>${c.email?`<a href="mailto:${esc(c.email)}" style="color:var(--glow)">${esc(c.email)}</a>`:'—'}</dd>
+      <dt>Instagram</dt><dd>${c.instagram?`<a href="https://www.instagram.com/${esc(c.instagram)}/" target="_blank" rel="noopener" style="color:var(--glow)">@${esc(c.instagram)}</a>`:'—'}</dd>
+      <dt>City</dt><dd>${esc(c.city||'—')}</dd><dt>Drop alerts</dt><dd>${c.newsletter?'Yes':'No'}</dd>
+      <dt>Orders</dt><dd>${c.orders} · ${fmt(c.spent)} spent</dd></dl>
+    <div class="field"><label class="mono">Stage</label><select class="inp" id="cStage"><option value="auto">Automatic (${STAGE[c.spent>0?'customer':'lead']})</option><option value="vip" ${c.stage==='vip'?'selected':''}>VIP</option></select></div>
+    <div class="field"><label class="mono">Notes</label><textarea class="inp" id="cNote" rows="3" placeholder="e.g. wants XL in the next drop">${esc(c.notes||'')}</textarea></div>
+    ${orders.length ? `<div class="field"><label class="mono">Orders</label><div class="status-list">${orders.map(o=>`<div class="r" data-go-order="${esc(o.id)}" style="cursor:pointer"><span><span class="oid">${esc(o.id)}</span> <span class="muted" style="color:var(--dim)">${dateStr(o.ts)} · ${fmt(S.total(o))}</span></span>${pill(o.status)}</div>`).join('')}</div></div>` : ''}`;
+  $('dFoot').innerHTML = `${wa?`<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hi ${(c.name||'').split(' ')[0]}, this is VELOR.`)}">WhatsApp ↗</a>`:'<span></span>'}<div style="display:flex;gap:8px">${c.id.startsWith('C')?'<button class="btn danger" id="cDel">Delete</button>':''}<button class="btn" id="cSave">Save</button></div>`;
+  $('cSave').onclick = () => { S.setCustomer(c.id, {stage: $('cStage').value === 'vip' ? 'vip' : 'lead', notes: $('cNote').value}, c); closeDrawer(); render(); toast('Customer saved'); };
+  if($('cDel')) $('cDel').onclick = () => { if(!confirm(`Delete ${c.name}'s profile from your list? Their orders stay.`)) return; S.saveCustomers(S.customers().filter(x => x.id !== c.id)); closeDrawer(); render(); toast('Profile deleted'); };
+  $('dContent').querySelectorAll('[data-go-order]').forEach(r => r.onclick = () => openOrder(r.dataset.goOrder));
+  document.body.classList.add('drawer-open');
+}
+$('crmCsv').onclick = () => {
+  const rows = [['Name','Phone','Email','Instagram','City','Source','Joined','Orders','Spent','Stage','Drop alerts','Notes']].concat(S.crm().map(c=>[c.name,c.phone,c.email,c.instagram?'@'+c.instagram:'',c.city,SOURCE[c.source]||c.source,new Date(c.signedUp||c.created).toISOString().slice(0,10),c.orders,c.spent,STAGE[c.stageAuto],c.newsletter?'yes':'no',c.notes]));
+  download('velor-customers.csv', rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n'), 'text/csv');
+};
 
 function openOrder(id){
   const o = S.orders().find(x=>x.id===id); if(!o) return;

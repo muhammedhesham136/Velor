@@ -392,6 +392,30 @@ body.pv-open{overflow:hidden}
   .pv-card:has(.pv-info) .pv-count{top:auto;bottom:10px;right:12px}
 }
 
+.acct-btn{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(230,223,213,.18);
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 55%,rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.16);color:var(--linen);transition:border-color .3s,box-shadow .3s}
+.acct-btn svg{width:19px;height:19px}
+.acct-btn:hover{border-color:var(--glow);box-shadow:0 0 20px var(--glow-dim)}
+.acct-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow)}
+.acct-dot[hidden]{display:none}
+.acct{position:fixed;inset:0;z-index:125;display:grid;place-items:center;padding:16px;background:rgba(6,6,8,.72);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.acct.open{opacity:1;visibility:visible}
+.acct:not(.open){pointer-events:none}
+.acct-card{position:relative;width:min(460px,100%);max-height:calc(100svh - 32px);overflow:auto;display:grid;gap:14px;padding:30px 26px 24px;border-radius:24px;border:1px solid rgba(230,223,213,.12);
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.015) 30%,transparent 55%),#141317;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 100px -20px rgba(0,0,0,.9);transform:translateY(20px);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.acct.open .acct-card{transform:none}
+.acct-card h3{font-weight:300;font-size:36px;line-height:1;background:linear-gradient(180deg,#fff,#ece7df 36%,#8e8892 52%,#d6d0c7 70%,#fff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.acct-card p{color:var(--linen-300);font-size:16px}
+.acct-grid{display:grid;gap:8px}
+.acct-grid input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(230,223,213,.14);background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.03));color:var(--linen);font:inherit;font-size:16px;outline:none;transition:border-color .3s,box-shadow .3s}
+.acct-grid input:focus{border-color:var(--glow);box-shadow:0 0 0 3px var(--glow-dim)}
+.acct-grid input::placeholder{color:var(--black-600)}
+.acct-check{display:flex;gap:10px;align-items:center;color:var(--linen-300);font-size:15px;cursor:pointer}
+.acct-check input{accent-color:#6FF2E8;width:16px;height:16px}
+.acct-card .btn{justify-content:center}
+.acct-out{justify-self:center;color:var(--black-600)}
+.acct-out:hover{color:var(--maroon-400)}
+@media(max-width:760px){.acct{align-items:end;padding:12px}.acct-btn{width:40px;height:40px}}
 .toast{position:fixed;left:50%;bottom:30px;z-index:95;transform:translate(-50%,calc(100% + 40px));background:var(--linen);color:var(--black);padding:14px 22px;border-radius:999px;transition:transform .5s cubic-bezier(.7,0,.2,1)}
 .toast.show{transform:translate(-50%,0)}
 
@@ -480,6 +504,7 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
     <li><a href="#sizing">Sizing</a></li>
   </ul>
   <div class="nav-right">
+    <button class="acct-btn" id="acctBtn" aria-label="Your profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="acct-dot" id="acctDot" hidden></span></button>
     <button class="bag-btn mono" id="bagBtn" aria-label="Open bag">Bag <span class="bag-count" id="bagCount">0</span></button>
     <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
   </div>
@@ -655,9 +680,27 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
   <button class="pv-arrow prev" id="pfPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button>
   <button class="pv-arrow next" id="pfNext" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
 </div>
+<div class="acct" id="acct" role="dialog" aria-modal="true" aria-labelledby="acctTitle" hidden>
+  <form class="acct-card" id="acctForm" autocomplete="on">
+    <button type="button" class="pv-close" id="acctClose" aria-label="Close">✕</button>
+    <span class="mono" style="color:var(--glow)" id="acctKicker">Join VELOR</span>
+    <h3 id="acctTitle">Create your profile</h3>
+    <p id="acctSub">Check out faster and hear about new drops before anyone else.</p>
+    <div class="acct-grid">
+      <input name="name" placeholder="Full name" required autocomplete="name">
+      <input name="phone" placeholder="Phone (01…)" required pattern="0?1[0-9]{9}" inputmode="tel" autocomplete="tel">
+      <input name="email" type="email" placeholder="Email (optional)" autocomplete="email">
+      <input name="instagram" placeholder="Instagram @ (optional)">
+      <input name="city" placeholder="City / governorate" autocomplete="address-level1">
+    </div>
+    <label class="acct-check"><input type="checkbox" name="newsletter" checked> Tell me when new drops land</label>
+    <button class="btn" type="submit" id="acctSave">Create profile <span>→</span></button>
+    <button type="button" class="acct-out mono" id="acctOut" hidden>Sign out</button>
+  </form>
+</div>
 <div class="toast mono" id="toast"></div>
 
-<script src="assets/store.js?v=10"></script>
+<script src="assets/store.js?v=11"></script>
 <script>
 /* ===== Data comes from the shared store (edited in admin.html) ===== */
 const Store = window.VelorStore;
@@ -844,6 +887,35 @@ document.addEventListener('click', ev => {
   navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = 'Copied'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1500); }).catch(() => toast(b.dataset.copy));
 });
 
+/* ===== Customer profile (saved to the admin CRM) ===== */
+const acct = $('acct'), acctForm = $('acctForm');
+function openAcct(){
+  const me = Store.me();
+  ['name','phone','email','instagram','city'].forEach(k => acctForm.elements[k].value = me?.[k] ? (k==='instagram' && me[k] ? '@'+me[k] : me[k]) : '');
+  acctForm.elements.newsletter.checked = me ? me.newsletter !== false : true;
+  $('acctKicker').textContent = me ? 'Your profile' : 'Join VELOR';
+  $('acctTitle').textContent = me ? `Welcome back, ${me.name.split(' ')[0]}` : 'Create your profile';
+  $('acctSub').textContent = me ? 'Keep your details up to date so checkout is one tap.' : 'Check out faster and hear about new drops before anyone else.';
+  $('acctSave').innerHTML = (me ? 'Save changes' : 'Create profile') + ' <span>→</span>';
+  $('acctOut').hidden = !me;
+  acct.hidden = false; requestAnimationFrame(() => acct.classList.add('open')); document.body.classList.add('pv-open');
+  setTimeout(() => acctForm.elements.name.focus(), 50);
+}
+function closeAcct(){ acct.classList.remove('open'); document.body.classList.remove('pv-open'); setTimeout(() => acct.hidden = true, 320); }
+function markAcct(){ $('acctDot').hidden = !Store.me(); }
+$('acctBtn').onclick = openAcct; $('acctClose').onclick = closeAcct;
+acct.addEventListener('click', ev => { if(ev.target === acct) closeAcct(); });
+addEventListener('keydown', ev => { if(ev.key === 'Escape' && !acct.hidden) closeAcct(); });
+acctForm.onsubmit = ev => {
+  ev.preventDefault(); if(!acctForm.reportValidity()) return;
+  const d = Object.fromEntries(new FormData(acctForm)); const first = !Store.me();
+  const c = Store.upsertCustomer({name:d.name, phone:d.phone, email:d.email, instagram:d.instagram, city:d.city, newsletter:d.newsletter === 'on', source:'signup'});
+  Store.setMe({id:c.id, name:c.name, phone:c.phone, email:c.email||'', instagram:c.instagram||'', city:c.city||'', newsletter:c.newsletter !== false});
+  markAcct(); closeAcct(); toast(first ? `Welcome to VELOR, ${c.name.split(' ')[0]}` : 'Profile saved');
+};
+$('acctOut').onclick = () => { Store.setMe(null); markAcct(); closeAcct(); toast('Signed out'); };
+markAcct();
+
 /* ===== Checkout ===== */
 function showCheckout(){ $('doneView').hidden = true; $('items').hidden = false; $('bagFoot').hidden = false; }
 let lastMsg = '';
@@ -851,7 +923,9 @@ function sendLinks(){ return WHATSAPP ? `https://wa.me/${WHATSAPP}?text=${encode
 $('checkout').onclick = async () => {
   if(!bag.length){ toast('Your bag is empty'); return; }
   const f = $('checkoutForm');
-  if(!f.classList.contains('open')){ f.classList.add('open'); $('checkout').innerHTML = 'Confirm order <span>→</span>'; f.querySelector('input').focus(); return; }
+  if(!f.classList.contains('open')){ f.classList.add('open'); $('checkout').innerHTML = 'Confirm order <span>→</span>';
+    const me = Store.me(); if(me) ['name','phone','city'].forEach(k => { if(!f.elements[k].value && me[k]) f.elements[k].value = me[k]; });
+    (me ? f.elements.address : f.querySelector('input')).focus(); return; }
   if(!f.reportValidity()) return;
   // re-check stock against the latest data (admin may have changed it)
   refreshData(); if(reconcileBag()){ renderBag(); renderGrid(); toast('Stock changed — please check your bag'); return; }

@@ -27,7 +27,7 @@
 
   const STATUSES = ['new','confirmed','shipped','delivered','cancelled'];
 
-  const K = {p:'velor.products', o:'velor.orders', s:'velor.settings', seeded:'velor.seeded', cat:'velor.catalog'};
+  const K = {p:'velor.products', o:'velor.orders', s:'velor.settings', seeded:'velor.seeded', cat:'velor.catalog', c:'velor.customers', me:'velor.me'};
   const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch(e){ return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } };
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -100,6 +100,7 @@
       order.payment = {method:m, status: m === 'cod' ? 'cod' : 'awaiting'};
       all.unshift(order); this.saveOrders(all);
       this.adjustStock(order.items, -1);
+      this.upsertCustomer({name:order.name, phone:order.phone, city:order.city, source:'order'});
       return order;
     },
     /* sign -1 takes pieces out of stock, +1 puts them back (e.g. cancelled order) */
@@ -130,11 +131,47 @@
     },
     payLabel(o){ const m = (o.payment||{}).method || 'cod'; return {cod:'Cash on delivery', instapay:'InstaPay', wallet:this.settings().payWalletName || 'Wallet', bank:'Bank transfer'}[m] || m; },
     setPaid(id, paid){ const all = this.orders(), o = all.find(x=>x.id===id); if(!o) return; o.payment = Object.assign({method:'cod'}, o.payment, {status: paid ? 'paid' : 'awaiting'}); this.saveOrders(all); },
+    /* ===== Customers / leads (CRM) ===== */
+    normPhone(p){ p = String(p||'').replace(/\D/g,''); if(/^20?1\d{9}$/.test(p)) p = '0' + p.slice(-10); return p; },
+    customers(){ return read(K.c, []); },
+    saveCustomers(c){ return write(K.c, c); },
+    /* add or update one person, matched by phone or email */
+    upsertCustomer(d){
+      const all = this.customers(), phone = this.normPhone(d.phone), email = String(d.email||'').trim().toLowerCase(), now = Date.now();
+      let c = all.find(x => (phone && x.phone === phone) || (email && x.email === email));
+      if(!c){ c = {id:'C' + now.toString(36) + Math.random().toString(36).slice(2,5), created:now, stage:'lead', notes:'', source:d.source||'signup'}; all.unshift(c); }
+      Object.entries({name:d.name, phone, email, instagram:String(d.instagram||'').replace(/^@/,'').trim(), city:d.city, newsletter:d.newsletter})
+        .forEach(([k,v]) => { if(v !== undefined && v !== '' && v !== null) c[k] = typeof v === 'string' ? v.trim() : v; });
+      if(d.source === 'signup') c.signedUp = c.signedUp || now;
+      c.lastSeen = now;
+      this.saveCustomers(all); return c;
+    },
+    /* CRM view: saved people + anyone who ordered, with their order stats */
+    crm(){
+      const people = this.customers().map(c => Object.assign({}, c)), orders = this.orders();
+      const byPhone = p => people.find(c => c.phone && c.phone === p);
+      orders.forEach(o => {
+        const ph = this.normPhone(o.phone); let c = byPhone(ph);
+        if(!c){ c = {id:'O'+ph, name:o.name, phone:ph, city:o.city, created:o.ts, stage:'lead', source:'order', notes:'', demo:o.demo}; people.push(c); }
+        c.orders = (c.orders||0) + 1;
+        if(o.status !== 'cancelled') c.spent = (c.spent||0) + this.total(o);
+        c.lastOrder = Math.max(c.lastOrder||0, o.ts); c.created = Math.min(c.created||o.ts, o.ts);
+      });
+      people.forEach(c => { c.orders = c.orders||0; c.spent = c.spent||0; c.stageAuto = c.stage === 'vip' ? 'vip' : c.spent > 0 ? 'customer' : 'lead'; });
+      return people.sort((a,b) => (b.lastSeen||b.lastOrder||b.created) - (a.lastSeen||a.lastOrder||a.created));
+    },
+    setCustomer(id, patch, base){
+      const all = this.customers(); let c = all.find(x => x.id === id);
+      if(!c && base){ c = {id:'C'+Date.now().toString(36), created:base.created||Date.now(), name:base.name, phone:base.phone, city:base.city, source:base.source||'order', stage:'lead', notes:''}; all.unshift(c); }
+      if(!c) return; Object.assign(c, patch); this.saveCustomers(all); return c;
+    },
+    me(){ return read(K.me, null); },
+    setMe(m){ m ? write(K.me, m) : (()=>{ try{ localStorage.removeItem(K.me); }catch(e){} })(); },
     total(o){ return o.items.reduce((a,i)=>a+i.price*i.qty,0) + (o.shipping||0); },
     clearDemo(){ this.saveOrders(this.orders().filter(o=>!o.demo)); },
     resetAll(){ Object.values(K).forEach(k=>{ try{localStorage.removeItem(k)}catch(e){} }); },
-    exportAll(){ return {products:this.products(), settings:this.settings(), orders:this.orders(), exported:new Date().toISOString()}; },
-    importAll(d){ if(d.products) this.saveProducts(d.products); if(d.settings) this.saveSettings(d.settings); if(d.orders) this.saveOrders(d.orders); write(K.seeded,true); write(K.cat, CATALOG_VERSION); },
+    exportAll(){ return {products:this.products(), settings:this.settings(), orders:this.orders(), customers:this.customers(), exported:new Date().toISOString()}; },
+    importAll(d){ if(d.products) this.saveProducts(d.products); if(d.settings) this.saveSettings(d.settings); if(d.orders) this.saveOrders(d.orders); if(Array.isArray(d.customers)) this.saveCustomers(d.customers); write(K.seeded,true); write(K.cat, CATALOG_VERSION); },
     fmt(n){ return 'EGP ' + Math.round(n).toLocaleString('en-US'); },
     garment
   };
