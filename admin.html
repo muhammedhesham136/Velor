@@ -376,6 +376,12 @@ body.drawer-open .drawer{transform:none}
           <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="clearDemo">Remove sample orders</button><button class="btn danger" id="resetAll">Reset everything</button></div>
         </div>
       </div>
+      <form class="panel" id="authForm" style="margin-top:16px;display:grid;gap:14px">
+        <div class="ph" style="margin:0"><h3>Customer sign-in</h3><span class="mono">Google · Instagram · TikTok</span></div>
+        <div class="field"><label class="mono">Google Client ID</label><input class="inp" name="googleClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" spellcheck="false"></div>
+        <p style="color:var(--muted);font-size:13px;line-height:1.6">Turns on real “Sign up / Log in with Google”. Create it at console.cloud.google.com → APIs &amp; Services → Credentials → OAuth client ID (Web application). Add <b style="color:var(--linen)">https://muhammedhesham136.github.io</b> under Authorized JavaScript origins.<br>Instagram and TikTok sign-in need the secure server (online database) — their buttons tell customers it's coming soon until then.</p>
+        <div><button class="btn" type="submit">Save sign-in settings</button></div>
+      </form>
       <form class="panel" id="payForm" style="margin-top:16px;display:grid;gap:14px">
         <div class="ph" style="margin:0"><h3>Payment methods</h3><span class="mono">Cash, InstaPay &amp; wallet always show · add details so customers see them</span></div>
         <label class="toggle"><input type="checkbox" name="payCod"> Cash on delivery</label>
@@ -412,7 +418,7 @@ body.drawer-open .drawer{transform:none}
 <aside class="drawer" id="drawer" aria-label="Order details"><header><span class="mono" id="dTitle">Order</span><button class="btn ghost sm" id="dClose">Close ✕</button></header><div class="content" id="dContent"></div><footer id="dFoot"></footer></aside>
 <div class="toast" id="toast"></div>
 
-<script src="assets/store.js?v=13"></script>
+<script src="assets/store.js?v=14"></script>
 <script>
 const S = window.VelorStore, $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -755,6 +761,14 @@ $('sizeForm').onsubmit = e => {
   const s = S.settings(); s.sizeChart = rows; S.saveSettings(s); renderSizes(); toast('Size chart saved');
 };
 
+/* ===== Customer sign-in ===== */
+function renderAuth(){ $('authForm').elements.googleClientId.value = S.settings().googleClientId || ''; }
+$('authForm').onsubmit = e => {
+  e.preventDefault(); const v = e.target.elements.googleClientId.value.trim();
+  if(v && !/\.apps\.googleusercontent\.com$/.test(v)){ toast('That doesn’t look like a Google Client ID'); return; }
+  const s = S.settings(); s.googleClientId = v; S.saveSettings(s); renderAuth(); toast(v ? 'Google sign-in is on' : 'Google sign-in is off');
+};
+
 /* ===== Payment methods ===== */
 const PAY_KEYS = ['payInstapay','payInstapayLink','payWalletName','payWallet','payBankName','payBankHolder','payIban'];
 function renderPay(){ const s = S.settings(), f = $('payForm'); f.elements.payCod.checked = s.payCod !== false; PAY_KEYS.forEach(k => f.elements[k].value = s[k] ?? ''); if(!f.elements.payWalletName.value) f.elements.payWalletName.value = 'Vodafone Cash'; }
@@ -767,7 +781,7 @@ $('payForm').onsubmit = e => {
 };
 
 /* ===== Settings ===== */
-function renderSettings(){ renderSizes(); renderPay(); const s = S.settings(), f = $('settingsForm'); ['whatsapp','instagram','tiktok','shipping','adminPin','heroLeft','heroRight'].forEach(k => f.elements[k].value = s[k] ?? ''); }
+function renderSettings(){ renderSizes(); renderPay(); renderAuth(); const s = S.settings(), f = $('settingsForm'); ['whatsapp','instagram','tiktok','shipping','adminPin','heroLeft','heroRight'].forEach(k => f.elements[k].value = s[k] ?? ''); }
 $('settingsForm').onsubmit = e => {
   e.preventDefault(); const f = e.target; if(!f.reportValidity()) return;
   const s = S.settings(); ['whatsapp','instagram','tiktok','adminPin','heroLeft','heroRight'].forEach(k => s[k] = f.elements[k].value.trim());

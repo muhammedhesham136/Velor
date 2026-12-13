@@ -21,7 +21,7 @@
 
   const DEFAULT_SETTINGS = {
     whatsapp:"", instagram:"ve1_or", tiktok:"ve1or.eg", shipping:70, adminPin:"1666",
-    heroLeft:"VELOR / EST. 2025", heroRight:"Drop 01 — Live",
+    heroLeft:"VELOR / EST. 2025", heroRight:"Drop 01 — Live", googleClientId:"",
     payCod:true, payInstapay:"", payInstapayLink:"", payWalletName:"Vodafone Cash", payWallet:"", payBankName:"", payBankHolder:"", payIban:""
   };
 
@@ -133,15 +133,21 @@
     /* ===== Customers / leads (CRM) ===== */
     normPhone(p){ p = String(p||'').replace(/\D/g,''); if(/^20?1\d{9}$/.test(p)) p = '0' + p.slice(-10); return p; },
     customers(){ return read(K.c, []); },
+    /* find an existing profile by social account, phone or email */
+    findCustomer(q){
+      const phone = this.normPhone(q.phone), email = String(q.email||'').trim().toLowerCase();
+      return this.customers().find(x => (q.provider && q.pid && x.providers && x.providers[q.provider] === q.pid) || (phone && x.phone === phone) || (email && x.email === email)) || null;
+    },
     saveCustomers(c){ return write(K.c, c); },
     /* add or update one person, matched by phone or email */
     upsertCustomer(d){
       const all = this.customers(), phone = this.normPhone(d.phone), email = String(d.email||'').trim().toLowerCase(), now = Date.now();
-      let c = all.find(x => (phone && x.phone === phone) || (email && x.email === email));
+      let c = all.find(x => (d.provider && d.pid && x.providers && x.providers[d.provider] === d.pid) || (phone && x.phone === phone) || (email && x.email === email));
       if(!c){ c = {id:'C' + now.toString(36) + Math.random().toString(36).slice(2,5), created:now, stage:'lead', notes:'', source:d.source||'signup'}; all.unshift(c); }
       Object.entries({name:d.name, phone, email, instagram:String(d.instagram||'').replace(/^@/,'').trim(), city:d.city, newsletter:d.newsletter})
         .forEach(([k,v]) => { if(v !== undefined && v !== '' && v !== null) c[k] = typeof v === 'string' ? v.trim() : v; });
-      if(d.source === 'signup') c.signedUp = c.signedUp || now;
+      if(['signup','google','instagram','tiktok'].includes(d.source) || (d.provider && d.provider !== 'phone')){ c.signedUp = c.signedUp || now; c.via = c.via || (d.provider === 'phone' ? 'signup' : d.provider || d.source); }
+      if(d.provider && d.pid){ c.providers = Object.assign({}, c.providers, {[d.provider]: d.pid}); }
       c.lastSeen = now;
       this.saveCustomers(all); return c;
     },

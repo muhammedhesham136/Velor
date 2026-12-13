@@ -406,7 +406,7 @@ body.pv-open{overflow:hidden}
 .acct{position:fixed;inset:0;z-index:125;display:grid;place-items:center;padding:16px;background:rgba(6,6,8,.72);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .acct.open{opacity:1;visibility:visible}
 .acct:not(.open){pointer-events:none}
-.acct-card{position:relative;width:min(460px,100%);max-height:calc(100svh - 32px);overflow:auto;display:grid;gap:14px;padding:30px 26px 24px;border-radius:24px;border:1px solid rgba(230,223,213,.12);
+.acct-card{position:relative;width:min(460px,100%);max-height:calc(100svh - 32px);overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(230,223,213,.2) transparent;display:grid;gap:14px;padding:30px 26px 24px;border-radius:24px;border:1px solid rgba(230,223,213,.12);
   background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.015) 30%,transparent 55%),#141317;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 100px -20px rgba(0,0,0,.9);transform:translateY(20px);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
 .acct.open .acct-card{transform:none}
 .acct-card h3{font-weight:300;font-size:36px;line-height:1;background:linear-gradient(180deg,#fff,#ece7df 36%,#8e8892 52%,#d6d0c7 70%,#fff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -419,6 +419,25 @@ body.pv-open{overflow:hidden}
 .acct-check input{accent-color:#6FF2E8;width:16px;height:16px}
 .acct-card .btn{justify-content:center}
 .acct-out{justify-self:center;color:var(--black-600)}
+.acct-card form{display:grid;gap:14px}
+.acct-card [hidden]{display:none!important}
+.acct-tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;border:1px solid rgba(230,223,213,.12);background:#0f0e12}
+.acct-tabs button{padding:10px;border-radius:999px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--linen-300);transition:.25s}
+.acct-tabs button[aria-selected=true]{color:var(--black);background:linear-gradient(180deg,#fff,#e6dfd5 50%,#cfc7bc);box-shadow:inset 0 1px 0 #fff}
+.social{display:grid;gap:8px}
+.soc{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px 16px;border-radius:999px;font-size:15px;font-weight:500;border:1px solid rgba(230,223,213,.18);
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 55%,rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.14);color:var(--linen);font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;transition:border-color .25s,box-shadow .25s}
+.soc svg{width:18px;height:18px;flex:none}
+.soc:hover{border-color:var(--glow);box-shadow:0 0 18px var(--glow-dim)}
+.soc-ig svg{color:#e4405f}.soc-tt svg{color:#25f4ee;filter:drop-shadow(1px 1px 0 #fe2c55)}
+.g-slot{display:flex;justify-content:center;min-height:0}
+.g-slot:empty{display:none}
+.or{display:flex;align-items:center;gap:12px;color:var(--black-600)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:rgba(230,223,213,.1)}
+.acct-err{padding:10px 12px;border-radius:10px;border:1px solid rgba(173,102,112,.5);background:rgba(90,30,42,.25);color:#e7b9bf!important;font-size:15px!important}
+.acct-me{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid rgba(230,223,213,.1);background:rgba(255,255,255,.03)}
+.acct-me img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.acct-me .via{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--glow)}
 .acct-out:hover{color:var(--maroon-400)}
 @media(max-width:760px){.acct{align-items:end;padding:12px}.acct-btn{width:40px;height:40px}}
 .toast{position:fixed;left:50%;bottom:30px;z-index:95;transform:translate(-50%,calc(100% + 40px));background:var(--linen);color:var(--black);padding:14px 22px;border-radius:999px;transition:transform .5s cubic-bezier(.7,0,.2,1)}
@@ -686,26 +705,44 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
   <button class="pv-arrow next" id="pfNext" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
 </div>
 <div class="acct" id="acct" role="dialog" aria-modal="true" aria-labelledby="acctTitle" hidden>
-  <form class="acct-card" id="acctForm" autocomplete="on">
+  <div class="acct-card">
     <button type="button" class="pv-close" id="acctClose" aria-label="Close">✕</button>
     <span class="mono" style="color:var(--glow)" id="acctKicker">Join VELOR</span>
     <h3 id="acctTitle">Create your profile</h3>
-    <p id="acctSub">Check out faster and hear about new drops before anyone else.</p>
-    <div class="acct-grid">
-      <input name="name" placeholder="Full name" required autocomplete="name">
-      <input name="phone" placeholder="Phone (01…)" required pattern="0?1[0-9]{9}" inputmode="tel" autocomplete="tel">
-      <input name="email" type="email" placeholder="Email (optional)" autocomplete="email">
-      <input name="instagram" placeholder="Instagram @ (optional)">
-      <input name="city" placeholder="City / governorate" autocomplete="address-level1">
+    <div class="acct-tabs" id="acctTabs" role="tablist">
+      <button type="button" role="tab" data-mode="signup" aria-selected="true">Sign up</button>
+      <button type="button" role="tab" data-mode="login" aria-selected="false">Log in</button>
     </div>
-    <label class="acct-check"><input type="checkbox" name="newsletter" checked> Tell me when new drops land</label>
-    <button class="btn" type="submit" id="acctSave">Create profile <span>→</span></button>
+    <p id="acctSub">Check out faster and hear about new drops before anyone else.</p>
+    <p class="acct-err" id="acctErr" role="alert" hidden></p>
+    <div class="social" id="social">
+      <div class="g-slot" id="gSlot"></div>
+      <button type="button" class="soc soc-google" data-p="google" id="gFallback"><svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.4-1.7 4-5.4 4-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.6 14.6 2.6 12 2.6 6.8 2.6 2.6 6.8 2.6 12s4.2 9.4 9.4 9.4c5.4 0 9-3.8 9-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg><span>Continue with Google</span></button>
+      <button type="button" class="soc soc-ig" data-p="instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg><span>Continue with Instagram</span></button>
+      <button type="button" class="soc soc-tt" data-p="tiktok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.4 2.2 1.8 3.6 4 3.8v3.1c-1.5 0-2.8-.4-4-1.2v6.1c0 3.4-2.6 5.9-5.9 5.9S4.9 18.2 4.9 15c0-3.3 2.8-5.9 6.3-5.6v3.2c-1.5-.3-3 .8-3 2.4 0 1.4 1.1 2.6 2.6 2.6 1.6 0 2.7-1.2 2.7-2.8V3h3.1z"/></svg><span>Continue with TikTok</span></button>
+    </div>
+    <div class="or mono"><span>or with your phone</span></div>
+    <form id="acctForm" autocomplete="on">
+      <div class="acct-grid">
+        <input name="name" placeholder="Full name" required autocomplete="name">
+        <input name="phone" placeholder="Phone (01…)" required pattern="0?1[0-9]{9}" inputmode="tel" autocomplete="tel">
+        <input name="email" type="email" placeholder="Email (optional)" autocomplete="email">
+        <input name="instagram" placeholder="Instagram @ (optional)">
+        <input name="city" placeholder="City / governorate" autocomplete="address-level1">
+      </div>
+      <label class="acct-check"><input type="checkbox" name="newsletter" checked> Tell me when new drops land</label>
+      <button class="btn" type="submit" id="acctSave">Create profile <span>→</span></button>
+    </form>
+    <form id="loginForm" hidden>
+      <div class="acct-grid"><input name="id" placeholder="Phone or email you signed up with" required autocomplete="username"></div>
+      <button class="btn" type="submit">Log in <span>→</span></button>
+    </form>
     <button type="button" class="acct-out mono" id="acctOut" hidden>Sign out</button>
-  </form>
+  </div>
 </div>
 <div class="toast mono" id="toast"></div>
 
-<script src="assets/store.js?v=13"></script>
+<script src="assets/store.js?v=14"></script>
 <script>
 /* ===== Data comes from the shared store (edited in admin.html) ===== */
 const Store = window.VelorStore;
@@ -904,33 +941,105 @@ document.addEventListener('click', ev => {
   navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = 'Copied'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1500); }).catch(() => toast(b.dataset.copy));
 });
 
-/* ===== Customer profile (saved to the admin CRM) ===== */
-const acct = $('acct'), acctForm = $('acctForm');
-function openAcct(){
+/* ===== Customer profile: sign up / log in (phone, Google, Instagram, TikTok) → admin CRM ===== */
+const acct = $('acct'), acctForm = $('acctForm'), loginForm = $('loginForm');
+const PROVIDER = {google:'Google', instagram:'Instagram', tiktok:'TikTok', signup:'phone'};
+let acctMode = 'signup';
+function acctError(msg){ $('acctErr').textContent = msg || ''; $('acctErr').hidden = !msg; }
+function setMode(mode){
+  acctMode = mode; acctError('');
   const me = Store.me();
-  ['name','phone','email','instagram','city'].forEach(k => acctForm.elements[k].value = me?.[k] ? (k==='instagram' && me[k] ? '@'+me[k] : me[k]) : '');
-  acctForm.elements.newsletter.checked = me ? me.newsletter !== false : true;
-  $('acctKicker').textContent = me ? 'Your profile' : 'Join VELOR';
-  $('acctTitle').textContent = me ? `Welcome back, ${me.name.split(' ')[0]}` : 'Create your profile';
-  $('acctSub').textContent = me ? 'Keep your details up to date so checkout is one tap.' : 'Check out faster and hear about new drops before anyone else.';
-  $('acctSave').innerHTML = (me ? 'Save changes' : 'Create profile') + ' <span>→</span>';
+  $('acctTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === mode));
+  $('acctTabs').hidden = !!me; $('social').hidden = !!me && false;
+  if(me){
+    $('acctKicker').textContent = 'Your profile'; $('acctTitle').textContent = `Welcome back, ${(me.name||'').split(' ')[0] || 'friend'}`;
+    $('acctSub').innerHTML = `<span class="acct-me">${me.picture?`<img src="${e(me.picture)}" alt="">`:''}<span><span class="via">Signed in with ${e(PROVIDER[me.via]||'phone')}</span><br>${e(me.email || me.phone || '')}</span></span>`;
+    $('social').hidden = true; document.querySelector('.or').hidden = true; loginForm.hidden = true; acctForm.hidden = false;
+    $('acctSave').innerHTML = 'Save changes <span>→</span>'; acctForm.elements.phone.required = false;
+  } else if(mode === 'login'){
+    $('acctKicker').textContent = 'Welcome back'; $('acctTitle').textContent = 'Log in';
+    $('acctSub').textContent = 'Use the same way you signed up.';
+    $('social').hidden = false; document.querySelector('.or').hidden = false; document.querySelector('.or span').textContent = 'or with your phone / email';
+    acctForm.hidden = true; loginForm.hidden = false;
+  } else {
+    $('acctKicker').textContent = 'Join VELOR'; $('acctTitle').textContent = 'Create your profile';
+    $('acctSub').textContent = 'Check out faster and hear about new drops before anyone else.';
+    $('social').hidden = false; document.querySelector('.or').hidden = false; document.querySelector('.or span').textContent = 'or with your phone';
+    acctForm.hidden = false; loginForm.hidden = true; $('acctSave').innerHTML = 'Create profile <span>→</span>'; acctForm.elements.phone.required = true;
+  }
   $('acctOut').hidden = !me;
+  document.querySelectorAll('.soc span').forEach(sp => sp.textContent = sp.textContent.replace(/^(Continue|Sign up|Log in) with/, mode === 'login' ? 'Log in with' : 'Sign up with'));
+  renderGoogle();
+}
+function openAcct(mode){
+  const me = Store.me();
+  ['name','phone','email','instagram','city'].forEach(k => acctForm.elements[k].value = me?.[k] ? (k==='instagram' ? '@'+me[k] : me[k]) : '');
+  acctForm.elements.newsletter.checked = me ? me.newsletter !== false : true;
+  loginForm.reset(); setMode(mode || 'signup');
   acct.hidden = false; requestAnimationFrame(() => acct.classList.add('open')); document.body.classList.add('pv-open');
-  setTimeout(() => acctForm.elements.name.focus(), 50);
 }
 function closeAcct(){ acct.classList.remove('open'); document.body.classList.remove('pv-open'); setTimeout(() => acct.hidden = true, 320); }
 function markAcct(){ $('acctDot').hidden = !Store.me(); }
-$('acctBtn').onclick = openAcct; $('acctClose').onclick = closeAcct;
+function signIn(c, via, extra){
+  Store.setMe(Object.assign({id:c.id, name:c.name||'', phone:c.phone||'', email:c.email||'', instagram:c.instagram||'', city:c.city||'', newsletter:c.newsletter !== false, via}, extra||{}));
+  markAcct(); closeAcct();
+}
+$('acctBtn').onclick = () => openAcct(); $('acctClose').onclick = closeAcct;
+$('acctTabs').onclick = ev => { const b = ev.target.closest('button'); if(b) setMode(b.dataset.mode); };
 acct.addEventListener('click', ev => { if(ev.target === acct) closeAcct(); });
 addEventListener('keydown', ev => { if(ev.key === 'Escape' && !acct.hidden) closeAcct(); });
+
+/* sign up with phone (or edit profile when signed in) */
 acctForm.onsubmit = ev => {
   ev.preventDefault(); if(!acctForm.reportValidity()) return;
-  const d = Object.fromEntries(new FormData(acctForm)); const first = !Store.me();
-  const c = Store.upsertCustomer({name:d.name, phone:d.phone, email:d.email, instagram:d.instagram, city:d.city, newsletter:d.newsletter === 'on', source:'signup'});
-  Store.setMe({id:c.id, name:c.name, phone:c.phone, email:c.email||'', instagram:c.instagram||'', city:c.city||'', newsletter:c.newsletter !== false});
-  markAcct(); closeAcct(); toast(first ? `Welcome to VELOR, ${c.name.split(' ')[0]}` : 'Profile saved');
+  const d = Object.fromEntries(new FormData(acctForm)), me = Store.me();
+  if(!me){ const exists = Store.findCustomer({phone:d.phone, email:d.email});
+    if(exists && exists.signedUp){ acctError('You already have a profile with this phone or email — log in instead.'); setTimeout(() => { setMode('login'); loginForm.elements.id.value = d.phone; }, 1400); return; } }
+  const c = Store.upsertCustomer({name:d.name, phone:d.phone, email:d.email, instagram:d.instagram, city:d.city, newsletter:d.newsletter === 'on', source: me ? undefined : 'signup', provider: me ? undefined : 'phone'});
+  signIn(c, me ? me.via : 'signup', me && me.picture ? {picture:me.picture} : null);
+  toast(me ? 'Profile saved' : `Welcome to VELOR, ${(c.name||'').split(' ')[0]}`);
 };
-$('acctOut').onclick = () => { Store.setMe(null); markAcct(); closeAcct(); toast('Signed out'); };
+/* log in with phone or email — only if that profile exists */
+loginForm.onsubmit = ev => {
+  ev.preventDefault(); if(!loginForm.reportValidity()) return;
+  const v = loginForm.elements.id.value.trim(), c = Store.findCustomer(v.includes('@') ? {email:v} : {phone:v});
+  if(!c || !c.signedUp){ acctError('No VELOR profile found with that phone or email. Sign up first.'); return; }
+  Store.upsertCustomer({phone:c.phone, email:c.email}); signIn(c, c.via || 'signup'); toast(`Welcome back, ${(c.name||'').split(' ')[0]}`);
+};
+$('acctOut').onclick = () => { Store.setMe(null); markAcct(); closeAcct(); toast('Signed out'); try{ window.google?.accounts?.id?.disableAutoSelect(); }catch(err){} };
+
+/* social sign-in → same rules: sign up creates, log in needs an existing profile */
+function socialResult(provider, p){
+  const c = Store.findCustomer({provider, pid:p.id, email:p.email});
+  if(acctMode === 'login' && !(c && c.signedUp)){ acctError(`No VELOR profile is linked to this ${PROVIDER[provider]} account. Sign up first.`); return; }
+  const saved = Store.upsertCustomer({name:p.name, email:p.email, instagram:provider==='instagram'?p.username:undefined, source: c ? undefined : provider, provider, pid:p.id});
+  signIn(saved, provider, p.picture ? {picture:p.picture} : null);
+  toast(c && c.signedUp ? `Welcome back, ${(saved.name||'').split(' ')[0]}` : `Welcome to VELOR, ${(saved.name||'').split(' ')[0]}`);
+}
+/* Google: real sign-in with Google Identity Services once a Client ID is set in admin Settings */
+let gReady = null;
+function loadGoogle(){
+  if(gReady) return gReady;
+  gReady = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+  return gReady;
+}
+function decodeJwt(t){ const b = t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); return JSON.parse(decodeURIComponent(atob(b).split('').map(c => '%' + c.charCodeAt(0).toString(16).padStart(2,'0')).join(''))); }
+function renderGoogle(){
+  const id = SETTINGS.googleClientId, slot = $('gSlot');
+  $('gFallback').hidden = !!id; slot.innerHTML = '';
+  if(!id || acct.hidden && !acct.classList.contains('open') && false) return;
+  if(!id) return;
+  loadGoogle().then(() => {
+    google.accounts.id.initialize({client_id:id, callback: r => { try { const j = decodeJwt(r.credential); socialResult('google', {id:j.sub, email:j.email, name:j.name, picture:j.picture}); } catch(err){ acctError('Google sign-in failed. Please try again.'); } }});
+    slot.innerHTML = ''; google.accounts.id.renderButton(slot, {theme:'filled_black', shape:'pill', size:'large', text: acctMode === 'login' ? 'signin_with' : 'signup_with', width: Math.min(400, slot.clientWidth || 360)});
+  }).catch(() => { $('gFallback').hidden = false; });
+}
+$('social').addEventListener('click', ev => {
+  const b = ev.target.closest('.soc'); if(!b) return;
+  const p = b.dataset.p;
+  if(p === 'google') acctError('Google sign-in is almost ready — the store owner needs to finish connecting it. Use your phone for now.');
+  else acctError(`${PROVIDER[p]} sign-in is being connected — it needs our secure server, coming soon. Use ${SETTINGS.googleClientId ? 'Google or ' : ''}your phone for now.`);
+});
 markAcct();
 
 /* ===== Checkout ===== */
