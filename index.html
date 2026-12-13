@@ -312,33 +312,46 @@ body.bag-open .drawer{transform:none}
 .zoom-hint svg{width:13px;height:13px}
 .card:hover .zoom-hint{opacity:1;border-color:var(--glow)}
 body.pv-open{overflow:hidden}
-.pv{position:fixed;inset:0;z-index:120;display:grid;grid-template-columns:1fr 380px;background:rgba(8,8,10,.94);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.pv{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:24px;background:rgba(6,6,8,.72);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
 .pv.open{opacity:1;visibility:visible}
 .pv:not(.open){pointer-events:none}
-.pv-main{position:relative;min-width:0;min-height:0}
-.pv-gallery{height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;display:grid;gap:10px;padding:10px;scrollbar-width:thin;scrollbar-color:rgba(230,223,213,.2) transparent}
-.pv-gallery figure{scroll-snap-align:start;margin:0;position:relative;border-radius:14px;overflow:hidden;background:#0b0a0d}
-.pv-gallery img,.pv-gallery svg{display:block;width:100%;height:auto}
-.pv-gallery figcaption{position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:999px;background:rgba(14,13,16,.7);backdrop-filter:blur(6px);font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--linen)}
-.pv-thumbs{position:absolute;left:22px;bottom:22px;display:flex;gap:8px;z-index:2}
-.pv-thumbs button{width:52px;height:52px;border-radius:10px;overflow:hidden;border:1px solid rgba(230,223,213,.2);background:#0b0a0d;opacity:.7;transition:.25s;padding:0;box-shadow:0 8px 20px rgba(0,0,0,.5)}
-.pv-thumbs button img,.pv-thumbs button svg{width:100%;height:100%;object-fit:cover;display:block}
-.pv-thumbs button[aria-current=true]{opacity:1;border-color:var(--glow);box-shadow:0 0 14px var(--glow-dim)}
-.pv-info{border-left:1px solid rgba(230,223,213,.08);background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 30%),#141317;padding:28px 26px;display:grid;align-content:start;gap:18px;overflow:auto}
-.pv-info h3{font-weight:300;font-size:40px;line-height:1;background:linear-gradient(180deg,#fff,#ece7df 36%,#8e8892 52%,#d6d0c7 70%,#fff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.pv-card{position:relative;width:min(980px,100%);max-height:calc(100svh - 48px);display:grid;grid-template-columns:1.1fr 1fr;border-radius:24px;overflow:hidden;
+  border:1px solid rgba(230,223,213,.12);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.015) 30%,transparent 55%),#141317;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 100px -20px rgba(0,0,0,.9);transform:translateY(24px) scale(.97);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.pv.open .pv-card{transform:none}
+.pv-media{position:relative;min-width:0;background:#0b0a0d;aspect-ratio:1/1;max-height:calc(100svh - 48px)}
+.pv-slider{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none}
+.pv-slider::-webkit-scrollbar{display:none}
+.pv-slider figure{flex:0 0 100%;height:100%;margin:0;scroll-snap-align:center;position:relative}
+.pv-slider img,.pv-slider svg{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none}
+.pv-slider svg{object-fit:contain;padding:8%}
+.pv-slider figcaption{position:absolute;left:14px;top:14px;padding:5px 10px;border-radius:999px;background:rgba(14,13,16,.7);backdrop-filter:blur(6px);font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--linen)}
+.pv-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(230,223,213,.2);background:rgba(14,13,16,.6);backdrop-filter:blur(6px);font-size:22px;line-height:1;color:var(--linen);transition:.25s}
+.pv-arrow:hover{border-color:var(--glow);color:var(--glow);box-shadow:0 0 18px var(--glow-dim)}
+.pv-arrow:disabled{opacity:0;pointer-events:none}
+.pv-arrow.prev{left:14px}.pv-arrow.next{right:14px}
+.pv-dots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px;z-index:2}
+.pv-dots button{width:8px;height:8px;border-radius:4px;background:rgba(230,223,213,.35);transition:width .3s,background .3s;padding:0}
+.pv-dots button[aria-current=true]{width:24px;background:var(--glow);box-shadow:0 0 10px var(--glow-soft)}
+.pv-count{position:absolute;right:14px;top:16px;z-index:2;padding:5px 10px;border-radius:999px;background:rgba(14,13,16,.7);color:var(--linen-300)}
+.pv-info{padding:clamp(24px,3.4vw,40px);display:grid;align-content:center;gap:18px;overflow:auto;min-height:0}
+.pv-info h3{font-weight:300;font-size:clamp(32px,3.4vw,46px);line-height:1;background:linear-gradient(180deg,#fff,#ece7df 36%,#8e8892 52%,#d6d0c7 70%,#fff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .pv-info p{color:var(--linen-300);font-size:17px}
 .pv-info .sizes button{width:48px;height:42px}
 .pv-info .add{width:100%;justify-content:center}
-.pv-close{position:absolute;top:16px;right:16px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(230,223,213,.2);background:rgba(14,13,16,.7);color:var(--linen);font-size:15px}
+.pv-close{position:absolute;top:14px;right:14px;z-index:4;width:40px;height:40px;border-radius:50%;border:1px solid rgba(230,223,213,.2);background:rgba(14,13,16,.75);backdrop-filter:blur(6px);color:var(--linen);font-size:14px}
 .pv-close:hover{background:var(--linen);color:var(--black)}
-@media(max-width:860px){
-  .pv{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
-  .pv-info{border-left:0;border-top:1px solid rgba(230,223,213,.08);padding:16px 18px 20px;gap:12px;max-height:42vh}
-  .pv-info h3{font-size:28px}
-  .pv-info p{display:none}
-  .pv-gallery{padding:8px}
-  .pv-thumbs{display:none}
+.pv-card:has(.pv-info) .pv-count{right:64px}
+@media(max-width:760px){
+  .pv{padding:12px;align-items:end}
+  .pv-card{grid-template-columns:1fr;max-height:calc(100svh - 24px);overflow-y:auto;border-radius:22px;transform:translateY(40px)}
+  .pv-media{aspect-ratio:1/1;max-height:none}
+  .pv-info{padding:20px 18px 22px;gap:14px;overflow:visible}
+  .pv-info p{font-size:15px}
+  .pv-arrow{display:none}
+  .pv-card:has(.pv-info) .pv-count{top:auto;bottom:10px;right:12px}
 }
+
 .toast{position:fixed;left:50%;bottom:30px;z-index:95;transform:translate(-50%,calc(100% + 40px));background:var(--linen);color:var(--black);padding:14px 22px;border-radius:999px;transition:transform .5s cubic-bezier(.7,0,.2,1)}
 .toast.show{transform:translate(-50%,0)}
 
@@ -579,13 +592,18 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
     <small>Cash on delivery · confirmation by message</small>
   </footer>
 </aside>
-<div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Product view" hidden>
-  <div class="pv-main">
-    <div class="pv-gallery" id="pvGallery"></div>
-    <div class="pv-thumbs" id="pvThumbs"></div>
+<div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Product" hidden>
+  <div class="pv-card" id="pvCard">
+    <button class="pv-close" id="pvClose" aria-label="Close">✕</button>
+    <div class="pv-media">
+      <div class="pv-slider" id="pvSlider"></div>
+      <button class="pv-arrow prev" id="pvPrev" aria-label="Previous photo">‹</button>
+      <button class="pv-arrow next" id="pvNext" aria-label="Next photo">›</button>
+      <div class="pv-dots" id="pvDots"></div>
+      <span class="pv-count mono" id="pvCount"></span>
+    </div>
+    <div class="pv-info" id="pvInfo"></div>
   </div>
-  <aside class="pv-info" id="pvInfo"></aside>
-  <button class="pv-close" id="pvClose" aria-label="Close">✕</button>
 </div>
 <div class="toast mono" id="toast"></div>
 
@@ -809,22 +827,25 @@ addEventListener('storage', ev => {
 
 reconcileBag(); renderGrid(true); renderBag(); renderLive();
 
-/* ===== Product viewer: open a product, scroll through its photos ===== */
-const PV = {el:$('pv'), gallery:$('pvGallery'), p:null};
+/* ===== Product card: open a product, swipe / scroll between its photos ===== */
+const PV = {el:$('pv'), slider:$('pvSlider'), p:null, n:0};
 function pvViews(p){
   const v = [];
-  if(Store.photo(p,'front')) v.push({label:'Front', html:`<img src="${Store.photo(p,'front')}" alt="${e(p.name)} — front">`});
-  if(Store.photo(p,'back')) v.push({label:'Back', html:`<img src="${Store.photo(p,'back')}" alt="${e(p.name)} — back">`});
+  if(Store.photo(p,'front')) v.push({label:'Front', html:`<img src="${Store.photo(p,'front')}" alt="${e(p.name)} — front" draggable="false">`});
+  if(Store.photo(p,'back')) v.push({label:'Back', html:`<img src="${Store.photo(p,'back')}" alt="${e(p.name)} — back" draggable="false">`});
   if(!v.length){ v.push({label:'Front', html:Store.garment(p,'front')}); v.push({label:'Back', html:Store.garment(p,'back')}); }
   return v;
 }
 function openViewer(id, size){
   const p = product(id); if(!p) return;
-  PV.p = p; const views = pvViews(p);
-  PV.gallery.innerHTML = views.map((v,i)=>`<figure id="pvImg${i}">${v.html}<figcaption>${v.label}</figcaption></figure>`).join('');
-  $('pvThumbs').innerHTML = views.length > 1 ? views.map((v,i)=>`<button data-i="${i}" aria-label="${v.label}" aria-current="${i===0}">${v.html}</button>`).join('') : '';
-  PV.gallery.scrollTop = 0; pvInfo(size);
-  PV.el.hidden = false; requestAnimationFrame(() => PV.el.classList.add('open'));
+  PV.p = p; const views = pvViews(p); PV.n = views.length;
+  PV.slider.innerHTML = views.map(v=>`<figure>${v.html}<figcaption>${v.label}</figcaption></figure>`).join('');
+  $('pvDots').innerHTML = PV.n > 1 ? views.map((v,i)=>`<button data-i="${i}" aria-label="${v.label}"></button>`).join('') : '';
+  pvInfo(size);
+  PV.el.hidden = false;
+  PV.slider.style.scrollBehavior = 'auto'; PV.slider.scrollLeft = 0; PV.slider.style.scrollBehavior = '';
+  pvMark();
+  requestAnimationFrame(() => PV.el.classList.add('open'));
   document.body.classList.add('pv-open'); $('pvClose').focus();
 }
 function pvInfo(size){
@@ -841,15 +862,40 @@ $('pvInfo').addEventListener('click', ev => {
   if(ev.target.closest('.add')){ const size = $('pvInfo').querySelector('.sizes [aria-pressed=true]')?.textContent; if(size){ addToBag(PV.p.id, size); pvInfo(size); } return; }
   if(ev.target.closest('#pvSizeLink')) closeViewer();
 });
-$('pvThumbs').onclick = ev => { const b = ev.target.closest('button'); if(b) $('pvImg'+b.dataset.i).scrollIntoView({behavior:'smooth', block:'start'}); };
-PV.gallery.addEventListener('scroll', () => { // highlight the photo in view
-  const figs = [...PV.gallery.children], top = PV.gallery.scrollTop + PV.gallery.clientHeight/3;
-  let cur = 0; figs.forEach((f,i) => { if(f.offsetTop <= top) cur = i; });
-  $('pvThumbs').querySelectorAll('button').forEach((b,i) => b.setAttribute('aria-current', i===cur));
-}, {passive:true});
-function closeViewer(){ PV.el.classList.remove('open'); document.body.classList.remove('pv-open'); setTimeout(() => { PV.el.hidden = true; PV.gallery.innerHTML = ''; }, 350); }
+const pvIndex = () => Math.round(PV.slider.scrollLeft / Math.max(1, PV.slider.clientWidth));
+const pvGo = i => PV.slider.scrollTo({left: Math.max(0, Math.min(PV.n-1, i)) * PV.slider.clientWidth});
+function pvMark(){
+  const i = pvIndex();
+  $('pvDots').querySelectorAll('button').forEach((b,k) => b.setAttribute('aria-current', k===i));
+  $('pvPrev').disabled = i <= 0; $('pvNext').disabled = i >= PV.n-1;
+  $('pvCount').textContent = PV.n > 1 ? `${i+1} / ${PV.n}` : '';
+}
+PV.slider.addEventListener('scroll', pvMark, {passive:true});
+$('pvPrev').onclick = () => pvGo(pvIndex()-1);
+$('pvNext').onclick = () => pvGo(pvIndex()+1);
+$('pvDots').onclick = ev => { const b = ev.target.closest('button'); if(b) pvGo(+b.dataset.i); };
+/* mouse: turn vertical wheel into sliding between photos; drag to slide */
+PV.slider.addEventListener('wheel', ev => {
+  if(Math.abs(ev.deltaY) <= Math.abs(ev.deltaX) || PV.n < 2) return;
+  ev.preventDefault(); if(PV.wheelLock) return;
+  PV.wheelLock = true; pvGo(pvIndex() + (ev.deltaY > 0 ? 1 : -1)); setTimeout(() => PV.wheelLock = false, 450);
+}, {passive:false});
+let pvDrag = null;
+PV.slider.addEventListener('pointerdown', ev => { if(ev.pointerType !== 'mouse') return; pvDrag = {x:ev.clientX, l:PV.slider.scrollLeft}; PV.slider.style.scrollSnapType = 'none'; PV.slider.style.scrollBehavior = 'auto'; PV.slider.setPointerCapture(ev.pointerId); });
+PV.slider.addEventListener('pointermove', ev => { if(pvDrag) PV.slider.scrollLeft = pvDrag.l - (ev.clientX - pvDrag.x); });
+const pvDragEnd = ev => { if(!pvDrag) return; const dx = ev.clientX - pvDrag.x, start = Math.round(pvDrag.l / PV.slider.clientWidth); pvDrag = null;
+  PV.slider.style.scrollSnapType = ''; PV.slider.style.scrollBehavior = ''; pvGo(Math.abs(dx) > 50 ? start + (dx < 0 ? 1 : -1) : start); };
+PV.slider.addEventListener('pointerup', pvDragEnd); PV.slider.addEventListener('pointercancel', pvDragEnd);
+function closeViewer(){ PV.el.classList.remove('open'); document.body.classList.remove('pv-open'); setTimeout(() => { PV.el.hidden = true; PV.slider.innerHTML = ''; }, 380); }
 $('pvClose').onclick = closeViewer;
-addEventListener('keydown', ev => { if(!PV.el.hidden && ev.key === 'Escape') closeViewer(); });
+PV.el.addEventListener('click', ev => { if(ev.target === PV.el) closeViewer(); });  // click outside the card
+addEventListener('keydown', ev => {
+  if(PV.el.hidden) return;
+  if(ev.key === 'Escape') closeViewer();
+  if(ev.key === 'ArrowRight') pvGo(pvIndex()+1);
+  if(ev.key === 'ArrowLeft') pvGo(pvIndex()-1);
+});
+addEventListener('resize', () => { if(!PV.el.hidden){ PV.slider.style.scrollBehavior='auto'; pvGo(pvIndex()); PV.slider.style.scrollBehavior=''; } });
 
 /* ===== Manifesto words ===== */
 const mf = $('mfText'), glowWords = ['dark.','reveals.','VELOR','conceals,'];
