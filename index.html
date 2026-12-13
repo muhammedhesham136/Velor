@@ -162,7 +162,7 @@ section{position:relative;padding:clamp(90px,14vw,180px) var(--gutter)}
 .arch img{position:absolute;left:50%;top:47%;width:80%;height:auto;mix-blend-mode:screen;opacity:.9;
   transform:translate(-50%,-50%) translateY(calc(var(--sy,0)*1px)) scaleX(var(--flip,1));
   -webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 72%,transparent 100%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 72%,transparent 100%);
-  filter:grayscale(1) sepia(1) hue-rotate(130deg) saturate(1.6) brightness(.95)}
+  filter:grayscale(1) contrast(1.12) brightness(1.08) drop-shadow(0 0 18px rgba(230,223,213,.12))}
 .arch img.mirror{--flip:-1}
 .arch:nth-child(2) img{filter:none;width:96%;top:48%;-webkit-mask:radial-gradient(ellipse 50% 36% at 50% 50%,#000 70%,transparent 100%);mask:radial-gradient(ellipse 50% 36% at 50% 50%,#000 70%,transparent 100%)}
 .arch .mono{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:var(--linen-300)}
