@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VELOR Admin</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0D10">
+<link rel="icon" href="assets/monogram.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0E0D10; --panel:#16151a; --panel-2:#1c1b21; --line:rgba(230,223,213,.08); --line-2:rgba(230,223,213,.14);
+  --navy:#292538; --maroon:#5A1E2A; --mushroom:#A28A6F; --linen:#E6DFD5; --muted:#9a948c; --dim:#626065;
+  --glow:#6FF2E8; --glow-soft:rgba(111,242,232,.35); --glow-dim:rgba(111,242,232,.12);
+  --s-new:#6FF2E8; --s-confirmed:#9DB4FF; --s-shipped:#E8C468; --s-delivered:#62D69E; --s-cancelled:#EE7A84;
+  --serif:"Cormorant Garamond",Georgia,serif; --mono:"Space Mono",ui-monospace,monospace; --sans:Inter,system-ui,sans-serif;
+  --gloss:linear-gradient(180deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.015) 35%,transparent 60%);
+  --gloss-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.5),0 24px 50px -30px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--black);color:var(--linen);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+.chrome{background:linear-gradient(180deg,#fff 0%,#ece7df 36%,#8e8892 52%,#d6d0c7 70%,#fff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.wm svg{width:100%;height:auto;display:block;fill:url(#chromeGrad)}
+
+/* lock */
+#lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#13262a,var(--black) 60%)}
+#lock.hide{display:none}
+.lock-box{width:min(360px,calc(100vw - 32px));text-align:center;display:grid;gap:18px;padding:36px 28px;border-radius:24px;border:1px solid var(--line-2);background:var(--gloss),var(--panel);box-shadow:var(--gloss-shadow)}
+.lock-box .wm{width:150px;margin:0 auto}
+.lock-box p{color:var(--muted)}
+.pin{display:flex;gap:10px;justify-content:center}
+.pin input{width:220px;height:60px;text-align:center;font-size:28px;letter-spacing:.8em;padding-left:.8em;font-family:var(--mono);border-radius:12px;border:1px solid var(--line-2);background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.03));outline:none}
+.pin input:focus{border-color:var(--glow);box-shadow:0 0 0 3px var(--glow-dim)}
+.lock-box small{color:var(--dim);font-family:var(--mono);font-size:10px;letter-spacing:.08em}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* layout */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:28px;padding:26px 18px;border-right:1px solid var(--line);background:linear-gradient(180deg,#141318,#0f0e12)}
+aside .wm{width:110px;margin:0 8px}
+aside .tagline{margin:-18px 8px 0;color:var(--dim)}
+.navlist{display:grid;gap:4px}
+.navlist button{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--muted);text-align:left;transition:.25s;position:relative}
+.navlist button svg{width:18px;height:18px;flex:none}
+.navlist button:hover{color:var(--linen);background:rgba(255,255,255,.03)}
+.navlist button[aria-current=true]{color:var(--linen);background:var(--gloss),rgba(111,242,232,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(111,242,232,.18)}
+.navlist button[aria-current=true] svg{color:var(--glow);filter:drop-shadow(0 0 6px var(--glow-soft))}
+.navlist .badge{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--black);background:linear-gradient(180deg,#dcfffb,#6FF2E8 50%,#33c2b8)}
+.side-foot{margin-top:auto;display:grid;gap:8px}
+.demo-note{padding:12px;border-radius:12px;border:1px dashed rgba(232,196,104,.35);color:#d9c38b;font-size:12px;line-height:1.45}
+main{min-width:0;padding:28px clamp(16px,3vw,40px) 60px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.top h1{font-family:var(--serif);font-weight:300;font-size:clamp(36px,4vw,52px);line-height:1}
+.top .sub{color:var(--dim);margin-top:6px}
+.view{display:none}
+.view.on{display:block;animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid rgba(111,242,232,.5);color:var(--glow);font-weight:500;
+  background:linear-gradient(180deg,rgba(111,242,232,.2),rgba(111,242,232,.04) 50%,rgba(111,242,232,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.25);transition:.25s;white-space:nowrap}
+.btn:hover{background:linear-gradient(180deg,#d8fffb,#6FF2E8 48%,#35c3b9 52%,#8ff6ee);color:var(--black);box-shadow:0 0 24px var(--glow-soft)}
+.btn.ghost{border-color:var(--line-2);color:var(--linen);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 55%)}
+.btn.ghost:hover{background:linear-gradient(180deg,#fff,#e6dfd5 50%,#c9c1b6);color:var(--black);box-shadow:none}
+.btn.danger{border-color:rgba(238,122,132,.45);color:var(--s-cancelled);background:linear-gradient(180deg,rgba(238,122,132,.14),rgba(238,122,132,.03) 55%)}
+.btn.danger:hover{background:var(--s-cancelled);color:var(--black);box-shadow:none}
+.btn.sm{padding:7px 12px;font-size:13px}
+.seg{display:inline-flex;padding:4px;border-radius:999px;border:1px solid var(--line);background:#121115;gap:2px}
+.seg button{padding:7px 14px;border-radius:999px;color:var(--muted);font-size:13px;transition:.25s}
+.seg button[aria-pressed=true]{color:var(--black);background:linear-gradient(180deg,#fff,#e6dfd5 50%,#cfc7bc);box-shadow:inset 0 1px 0 #fff}
+.field{display:grid;gap:6px}
+.field label{color:var(--dim)}
+.inp,select.inp,textarea.inp{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2);background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.025));outline:none;transition:border-color .25s,box-shadow .25s}
+.inp:focus{border-color:var(--glow);box-shadow:0 0 0 3px var(--glow-dim)}
+select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%),linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.025));background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%,0 0;background-size:5px 5px,5px 5px,100% 100%;background-repeat:no-repeat;padding-right:30px}
+select.inp option{background:var(--panel)}
+.search{position:relative}
+.search input{padding-left:34px;min-width:240px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;color:var(--dim)}
+
+/* panels */
+.panel{border:1px solid var(--line);border-radius:20px;background:var(--gloss),var(--panel);box-shadow:var(--gloss-shadow);padding:20px;min-width:0}
+.panel h3{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.1}
+.panel .ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+.panel .ph .mono{color:var(--dim)}
+.grid-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.kpi{padding:18px 20px;position:relative;overflow:hidden}
+.kpi .mono{color:var(--dim)}
+.kpi .val{font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.1;margin-top:8px}
+.kpi .delta{font-size:12.5px;color:var(--muted);margin-top:4px}
+.kpi .delta b{font-weight:600}
+.kpi .delta .up{color:var(--s-delivered)} .kpi .delta .down{color:var(--s-cancelled)}
+.kpi::after{content:"";position:absolute;right:-40px;top:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--glow-dim),transparent 70%)}
+.grid-2{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin-bottom:16px}
+.grid-2b{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:1100px){.grid-kpi{grid-template-columns:repeat(2,1fr)}.grid-2,.grid-2b{grid-template-columns:1fr}}
+
+/* chart */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .gridl{stroke:rgba(230,223,213,.06)}
+.chart .axis{fill:var(--dim);font-family:var(--mono);font-size:10px}
+.tip{position:absolute;pointer-events:none;z-index:5;padding:10px 12px;border-radius:10px;background:rgba(28,27,33,.96);border:1px solid var(--line-2);box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:12.5px;white-space:nowrap;opacity:0;transform:translate(-50%,calc(-100% - 14px));transition:opacity .15s}
+.tip.on{opacity:1}
+.tip b{font-weight:600;display:block;font-size:14px}
+.tip span{color:var(--muted)}
+
+/* bars */
+.bars{display:grid;gap:14px}
+.bar-row{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:12px}
+.bar-row .name{color:var(--linen);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .track{height:10px;border-radius:0 4px 4px 0;background:rgba(255,255,255,.04)}
+.bar-row .fill{height:100%;border-radius:0 4px 4px 0;background:linear-gradient(180deg,#bffcf6,#6FF2E8 50%,#3cc9bf);box-shadow:0 0 12px var(--glow-dim);transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.bar-row .v{text-align:right;color:var(--muted);font-size:12.5px}
+
+/* status */
+.pill{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 8px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid currentColor;background:color-mix(in srgb,currentColor 10%,transparent)}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+.st-new{color:var(--s-new)} .st-confirmed{color:var(--s-confirmed)} .st-shipped{color:var(--s-shipped)} .st-delivered{color:var(--s-delivered)} .st-cancelled{color:var(--s-cancelled)}
+.status-list{display:grid;gap:10px}
+.status-list .r{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.status-list .r:last-child{border:0}
+.status-list .n{font-family:var(--serif);font-size:24px}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;margin:0 -20px -20px;padding:0 20px 8px}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:400;padding:10px 12px;border-bottom:1px solid var(--line-2)}
+td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+td:nth-child(5){white-space:normal;min-width:180px}
+tbody tr{cursor:pointer;transition:background .2s}
+tbody tr:hover{background:rgba(111,242,232,.035)}
+td.num,th.num{text-align:right}
+td .muted{color:var(--dim);font-size:12.5px}
+.oid{font-family:var(--mono);font-size:12px;color:var(--glow)}
+.demo-tag{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--dim);border:1px solid var(--line-2);border-radius:4px;padding:1px 4px;margin-left:6px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{padding:8px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;gap:8px;align-items:center;transition:.2s}
+.tabs button span{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.tabs button[aria-pressed=true]{border-color:rgba(111,242,232,.45);color:var(--linen);background:var(--gloss),rgba(111,242,232,.06)}
+.empty{padding:40px;text-align:center;color:var(--dim)}
+
+/* products */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.pcard{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.pcard .prev{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 16px 0}
+.slot{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;cursor:pointer;border:1.5px dashed rgba(230,223,213,.18);background:radial-gradient(circle at 50% 40%,rgba(41,37,56,.6),transparent 75%),#111014;transition:border-color .25s,box-shadow .25s}
+.slot:hover,.slot.over{border-color:var(--glow);box-shadow:0 0 0 3px var(--glow-dim)}
+.slot.has{border-style:solid;border-color:var(--line-2)}
+.slot img{width:100%;height:100%;object-fit:cover;display:block}
+.slot-empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:var(--dim);font-size:12px;text-align:center;line-height:1.35}
+.slot-empty svg{width:30px;height:30px}
+.slot:hover .slot-empty{color:var(--glow)}
+.slot-label{position:absolute;left:8px;bottom:8px;padding:3px 7px;border-radius:6px;background:rgba(14,13,16,.75);color:var(--linen);font-size:9px;backdrop-filter:blur(4px)}
+.slot-rm{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(14,13,16,.8);border:1px solid var(--line-2);color:var(--linen);font-size:12px;opacity:0;transition:.2s}
+.slot:hover .slot-rm{opacity:1}
+.slot-rm:hover{background:var(--s-cancelled);color:var(--black);border-color:var(--s-cancelled)}
+.slot.busy{pointer-events:none}
+.slot.busy::after{content:"Saving…";position:absolute;inset:0;display:grid;place-items:center;background:rgba(14,13,16,.7);color:var(--glow);font-size:12px}
+@media(hover:none){.slot-rm{opacity:1}}
+.pcard .body{padding:16px;display:grid;gap:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stock-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stock-grid .field input{text-align:center;font-family:var(--mono)}
+.stock-grid .field input.low{border-color:rgba(232,196,104,.55)}
+.disc{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.015);transition:border-color .3s,background .3s}
+.disc.on{border-color:rgba(111,242,232,.35);background:rgba(111,242,232,.04)}
+.disc .inp:disabled{opacity:.35}
+.disc-pct{grid-column:1/-1;color:var(--dim);font-size:10px}
+.disc.on .disc-pct{color:var(--glow)}
+.disc-pct.bad,.disc.on .disc-pct.bad{color:var(--s-cancelled)}
+.stock-grid .field input.out{border-color:rgba(238,122,132,.6)}
+.toggle{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;color:var(--muted)}
+.toggle input{appearance:none;width:40px;height:22px;border-radius:11px;background:#2a2930;position:relative;transition:.25s;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);cursor:pointer}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:linear-gradient(180deg,#fff,#cfc8be);transition:.25s}
+.toggle input:checked{background:linear-gradient(180deg,#9ffaf3,#35c3b9)}
+.toggle input:checked::after{left:21px}
+.pcard .actions{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:14px 16px;border-top:1px solid var(--line);margin-top:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{cursor:pointer}
+.chips input{display:none}
+.chips span{display:inline-block;padding:5px 10px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);font-size:12px;transition:.2s}
+.chips input:checked+span{border-color:rgba(111,242,232,.5);color:var(--glow);background:rgba(111,242,232,.07)}
+
+/* drawer */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(5,5,7,.55);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:.3s}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:70;width:min(480px,100vw);background:var(--gloss),#17161b;border-left:1px solid var(--line-2);transform:translateX(100%);transition:transform .45s cubic-bezier(.7,0,.2,1);display:flex;flex-direction:column}
+body.drawer-open .scrim{opacity:1;visibility:visible}
+body.drawer-open .drawer{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line)}
+.drawer .content{flex:1;overflow:auto;padding:22px;display:grid;gap:20px;align-content:start}
+.drawer h2{font-family:var(--serif);font-weight:400;font-size:30px}
+.kv{display:grid;grid-template-columns:100px 1fr;gap:8px 12px}
+.kv dt{color:var(--dim)}
+.line-items{display:grid;gap:10px}
+.li{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center}
+.li .th{width:48px;height:52px;border-radius:8px;background:#0b0b0d;display:grid;place-items:center}
+.li .th svg{width:90%;height:90%}
+.li .th img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.totals{display:grid;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
+.totals div{display:flex;justify-content:space-between;color:var(--muted)}
+.totals div:last-child{color:var(--linen);font-weight:600;font-size:16px}
+.drawer footer{padding:16px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+
+.toast{position:fixed;left:50%;bottom:24px;z-index:90;transform:translate(-50%,calc(100% + 40px));padding:12px 18px;border-radius:999px;background:linear-gradient(180deg,#fff,#e6dfd5);color:var(--black);font-weight:500;transition:transform .4s cubic-bezier(.7,0,.2,1)}
+.toast.show{transform:translate(-50%,0)}
+
+/* mobile */
+.mob-nav{display:none}
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside.side{display:none}
+  .mob-nav{display:flex;position:sticky;top:0;z-index:40;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:rgba(14,13,16,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .mob-nav .wm{width:80px}
+  .mob-nav select{max-width:170px}
+  .search input{min-width:0;width:100%}
+  .search{flex:1}
+  .grid-kpi{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi .val{font-size:30px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="chromeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".36" stop-color="#ece7df"/><stop offset=".5" stop-color="#7f7a84"/><stop offset=".58" stop-color="#b9b3aa"/><stop offset=".8" stop-color="#f4f0ea"/><stop offset="1" stop-color="#a8a29a"/></linearGradient>
+  <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FF2E8" stop-opacity=".35"/><stop offset="1" stop-color="#6FF2E8" stop-opacity="0"/></linearGradient>
+</defs></svg>
+<template id="wm-tpl"></template>
+
+<div id="lock">
+  <form class="lock-box" id="lockForm" autocomplete="off">
+    <div class="wm"></div>
+    <div><div class="mono" style="color:var(--glow)">Admin</div><p>Enter your 4-digit PIN</p></div>
+    <div class="pin"><input id="pinInput" type="password" maxlength="4" inputmode="numeric" aria-label="PIN" autocomplete="off"></div>
+    <small id="pinHint"></small>
+  </form>
+</div>
+
+<div class="mob-nav">
+  <a href="index.html" class="wm" aria-label="Store"></a>
+  <select class="inp" id="mobNav" aria-label="Section">
+    <option value="overview">Overview</option><option value="orders">Orders</option><option value="products">Products</option><option value="settings">Settings</option>
+  </select>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <a href="index.html" class="wm" aria-label="Open store"></a>
+    <div class="tagline mono">Admin</div>
+    <nav class="navlist" id="nav">
+      <button data-v="overview" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Overview</button>
+      <button data-v="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Orders<span class="badge" id="newBadge">0</span></button>
+      <button data-v="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3a4 4 0 0 1-8 0Z"/></svg>Products</button>
+      <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
+    </nav>
+    <div class="side-foot">
+      <div class="demo-note" id="demoNote">Demo mode: data is saved in this browser only. Sample orders are marked <b>DEMO</b>.</div>
+      <a class="btn ghost sm" href="index.html" target="_blank">View store ↗</a>
+      <button class="btn ghost sm" id="lockBtn">Lock</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section class="view on" id="v-overview">
+      <div class="top">
+        <div><h1 class="chrome">Overview</h1><div class="sub" id="ovSub"></div></div>
+        <div class="seg" id="range"><button data-r="7" aria-pressed="false">7 days</button><button data-r="30" aria-pressed="true">30 days</button><button data-r="0" aria-pressed="false">All time</button></div>
+      </div>
+      <div class="grid-kpi" id="kpis"></div>
+      <div class="grid-2">
+        <div class="panel"><div class="ph"><h3>Revenue</h3><span class="mono">EGP per day · excl. cancelled</span></div><div class="chart" id="revChart"></div></div>
+        <div class="panel"><div class="ph"><h3>Order status</h3><span class="mono" id="stTotal"></span></div><div class="status-list" id="statusList"></div></div>
+      </div>
+      <div class="grid-2b">
+        <div class="panel"><div class="ph"><h3>Best sellers</h3><span class="mono">Units sold</span></div><div class="bars" id="topBars"></div></div>
+        <div class="panel"><div class="ph"><h3>Low stock</h3><span class="mono">2 or fewer left</span></div><div id="lowStock"></div></div>
+      </div>
+      <div class="panel" style="margin-top:16px"><div class="ph"><h3>Latest orders</h3><button class="btn ghost sm" data-go="orders">All orders →</button></div><div class="tbl-wrap"><table><tbody id="recent"></tbody></table></div></div>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="view" id="v-orders">
+      <div class="top">
+        <div><h1 class="chrome">Orders</h1><div class="sub">Click an order to see details and update it</div></div>
+        <button class="btn ghost" id="csvBtn">Export CSV</button>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <div class="tabs" id="statusTabs"></div>
+          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="inp" id="q" placeholder="Search name, phone, order #"></label>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>City</th><th>Items</th><th class="num">Total</th><th>Status</th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="view" id="v-products">
+      <div class="top">
+        <div><h1 class="chrome">Products</h1><div class="sub">Changes show on the store as soon as you save</div></div>
+        <button class="btn" id="addProduct">+ New product</button>
+      </div>
+      <div class="pgrid" id="pgrid"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="v-settings">
+      <div class="top"><div><h1 class="chrome">Settings</h1><div class="sub">Store details and your data</div></div></div>
+      <div class="grid-2b">
+        <form class="panel" id="settingsForm" style="display:grid;gap:14px;align-content:start">
+          <div class="ph" style="margin:0"><h3>Store</h3></div>
+          <div class="field"><label class="mono">WhatsApp number (with country code)</label><input class="inp" name="whatsapp" placeholder="e.g. 01001234567 or 201001234567" inputmode="tel"></div>
+          <div class="row2">
+            <div class="field"><label class="mono">Instagram</label><input class="inp" name="instagram"></div>
+            <div class="field"><label class="mono">TikTok</label><input class="inp" name="tiktok"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label class="mono">Delivery fee (EGP)</label><input class="inp" name="shipping" type="number" min="0"></div>
+            <div class="field"><label class="mono">Admin PIN (4 digits)</label><input class="inp" name="adminPin" pattern="[0-9]{4}" maxlength="4" inputmode="numeric"></div>
+          </div>
+          <div><button class="btn" type="submit">Save settings</button></div>
+        </form>
+        <div class="panel" style="display:grid;gap:14px;align-content:start">
+          <div class="ph" style="margin:0"><h3>Data</h3></div>
+          <p style="color:var(--muted)">Back up everything to a file, or move it to another computer.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="exportBtn">Download backup</button><label class="btn ghost">Restore backup<input type="file" id="importFile" accept="application/json" hidden></label></div>
+          <hr style="border:0;border-top:1px solid var(--line)">
+          <p style="color:var(--muted)">Remove the sample orders once real orders start coming in.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="clearDemo">Remove sample orders</button><button class="btn danger" id="resetAll">Reset everything</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Order details"><header><span class="mono" id="dTitle">Order</span><button class="btn ghost sm" id="dClose">Close ✕</button></header><div class="content" id="dContent"></div><footer id="dFoot"></footer></aside>
+<div class="toast" id="toast"></div>
+
+<script src="assets/store.js"></script>
+<script>
+const S = window.VelorStore, $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = S.fmt, DAY = 864e5;
+const STATUS_LABEL = {new:'New',confirmed:'Confirmed',shipped:'Shipped',delivered:'Delivered',cancelled:'Cancelled'};
+const pill = s => `<span class="pill st-${s}">${STATUS_LABEL[s]}</span>`;
+const dateStr = ts => new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const timeStr = ts => new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+let tt; const toast = t => { $('toast').textContent = t; $('toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(()=>$('toast').classList.remove('show'),2200); };
+
+/* wordmark — fetch the svg file so admin works alongside the store */
+fetch('assets/wordmark.svg').then(r=>r.text()).then(svg => document.querySelectorAll('.wm').forEach(el => el.innerHTML = svg)).catch(()=>document.querySelectorAll('.wm').forEach(el=>el.innerHTML='<b class="chrome" style="font-family:var(--serif);font-size:28px">VELOR</b>'));
+
+/* ===== Lock ===== */
+const pin = $('pinInput');
+$('pinHint').textContent = String(S.settings().adminPin) === '1666' ? 'Demo PIN: 1666 · change it in Settings' : 'Forgot it? Restore a backup or ask the developer';
+const unlocked = () => { try { return sessionStorage.getItem('velor.admin')==='1'; } catch(e){ return false; } };
+if(unlocked()) $('lock').classList.add('hide'); else setTimeout(()=>pin.focus(),50);
+pin.addEventListener('input', () => { pin.value = pin.value.replace(/\D/g,'').slice(0,4); if(pin.value.length===4) tryPin(); });
+$('lockForm').onsubmit = e => { e.preventDefault(); tryPin(); };
+function tryPin(){
+  if(pin.value === String(S.settings().adminPin)){ try{sessionStorage.setItem('velor.admin','1')}catch(e){} $('lock').classList.add('hide'); render(); }
+  else { const b=$('lockForm'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); pin.value=''; pin.focus(); }
+}
+$('lockBtn').onclick = () => { try{sessionStorage.removeItem('velor.admin')}catch(e){} $('lock').classList.remove('hide'); pin.value=''; pin.focus(); };
+
+/* ===== Navigation ===== */
+let view = 'overview';
+function go(v){
+  view = v;
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-'+v));
+  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.v===v));
+  $('mobNav').value = v; scrollTo(0,0); render();
+}
+$('nav').onclick = e => { const b = e.target.closest('button'); if(b) go(b.dataset.v); };
+$('mobNav').onchange = e => go(e.target.value);
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if(g) go(g.dataset.go); });
+
+function render(){
+  const orders = S.orders();
+  $('newBadge').textContent = orders.filter(o=>o.status==='new').length;
+  $('newBadge').style.display = orders.some(o=>o.status==='new') ? '' : 'none';
+  $('demoNote').style.display = orders.some(o=>o.demo) ? '' : 'none';
+  if(view==='overview') renderOverview(orders);
+  if(view==='orders') renderOrders(orders);
+  if(view==='products') renderProducts();
+  if(view==='settings') renderSettings();
+}
+
+/* ===== Overview ===== */
+let range = 30;
+$('range').onclick = e => { const b = e.target.closest('button'); if(!b) return; range = +b.dataset.r; $('range').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); render(); };
+
+function inRange(orders, days, offset=0){
+  if(!days) return offset ? [] : orders;
+  const end = Date.now() - offset*days*DAY, start = end - days*DAY;
+  return orders.filter(o => o.ts > start && o.ts <= end);
+}
+function stats(list){
+  const live = list.filter(o=>o.status!=='cancelled');
+  const rev = live.reduce((a,o)=>a+S.total(o)-(o.shipping||0),0);
+  const units = live.reduce((a,o)=>a+o.items.reduce((b,i)=>b+i.qty,0),0);
+  return {rev, orders:list.length, aov: live.length ? rev/live.length : 0, units};
+}
+function delta(cur, prev){
+  if(!range) return '<span>All time</span>';
+  if(!prev) return '<span>No earlier data</span>';
+  const d = (cur-prev)/prev*100, up = d>=0;
+  return `<b class="${up?'up':'down'}">${up?'▲':'▼'} ${Math.abs(d).toFixed(0)}%</b> vs previous ${range} days`;
+}
+function renderOverview(orders){
+  const cur = inRange(orders, range), prev = inRange(orders, range, 1);
+  const a = stats(cur), b = stats(prev);
+  $('ovSub').textContent = range ? `Last ${range} days` : 'All time';
+  const tiles = [['Revenue', fmt(a.rev), delta(a.rev,b.rev)],['Orders', a.orders, delta(a.orders,b.orders)],['Average order', fmt(a.aov), delta(a.aov,b.aov)],['Pieces sold', a.units, delta(a.units,b.units)]];
+  $('kpis').innerHTML = tiles.map(t=>`<div class="panel kpi"><div class="mono">${t[0]}</div><div class="val chrome">${t[1]}</div><div class="delta">${t[2]}</div></div>`).join('');
+
+  // revenue per day
+  const days = range || Math.max(7, Math.ceil((Date.now() - Math.min(...orders.map(o=>o.ts), Date.now()))/DAY)+1);
+  const start = new Date(); start.setHours(0,0,0,0); const s0 = start.getTime() - (days-1)*DAY;
+  const series = Array.from({length:days}, (_,i) => ({t:s0+i*DAY, v:0, n:0}));
+  orders.forEach(o => { if(o.status==='cancelled') return; const i = Math.floor((o.ts - s0)/DAY); if(i>=0 && i<days){ series[i].v += S.total(o)-(o.shipping||0); series[i].n++; } });
+  lineChart($('revChart'), series);
+
+  // status
+  const counts = Object.fromEntries(S.STATUSES.map(s=>[s,0])); cur.forEach(o=>counts[o.status]++);
+  $('stTotal').textContent = cur.length + ' orders';
+  $('statusList').innerHTML = S.STATUSES.map(s=>`<div class="r">${pill(s)}<span class="n">${counts[s]}</span></div>`).join('');
+
+  // best sellers
+  const prods = S.products(), units = {};
+  cur.filter(o=>o.status!=='cancelled').forEach(o=>o.items.forEach(i=>units[i.id]=(units[i.id]||0)+i.qty));
+  const top = prods.map(p=>({name:p.name, u:units[p.id]||0})).sort((x,y)=>y.u-x.u);
+  const max = Math.max(1,...top.map(t=>t.u));
+  $('topBars').innerHTML = top.map(t=>`<div class="bar-row" title="${esc(t.name)}: ${t.u} sold"><span class="name">${esc(t.name)}</span><div class="track"><div class="fill" style="width:${t.u/max*100}%"></div></div><span class="v">${t.u}</span></div>`).join('') || '<div class="empty">No sales yet</div>';
+
+  // low stock
+  const low = []; prods.forEach(p => S.SIZES.forEach(z => { const n = p.stock?.[z] ?? 99; if(n<=2) low.push({p, z, n}); }));
+  $('lowStock').innerHTML = low.length ? `<div class="status-list">${low.map(l=>`<div class="r" data-go="products" style="cursor:pointer" title="Edit stock"><span>${esc(l.p.name)} <span class="mono" style="color:var(--dim)">· ${l.z}</span></span><span class="pill ${l.n?'st-shipped':'st-cancelled'}">${l.n?l.n+' left':'Sold out'}</span></div>`).join('')}</div>` : '<div class="empty">Everything is well stocked</div>';
+
+  $('recent').innerHTML = orders.slice(0,6).map(orderRow).join('');
+}
+
+/* single-series area chart with crosshair tooltip */
+function lineChart(el, data){
+  const W = 640, H = 240, P = {l:52, r:12, t:12, b:28};
+  const max = Math.max(1000, ...data.map(d=>d.v)), nice = Math.ceil(max/1000)*1000;
+  const x = i => P.l + (data.length===1 ? 0 : i/(data.length-1)) * (W-P.l-P.r);
+  const y = v => P.t + (1 - v/nice) * (H-P.t-P.b);
+  const pts = data.map((d,i)=>[x(i), y(d.v)]);
+  const line = pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area = line + ` L${x(data.length-1)} ${y(0)} L${x(0)} ${y(0)} Z`;
+  const ticks = [0,.25,.5,.75,1].map(f=>f*nice);
+  const step = Math.ceil(data.length/6);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue per day">`;
+  ticks.forEach(t => s += `<line class="gridl" x1="${P.l}" x2="${W-P.r}" y1="${y(t)}" y2="${y(t)}"/><text class="axis" x="${P.l-8}" y="${y(t)+3}" text-anchor="end">${t>=1000?(t/1000)+'k':t}</text>`);
+  data.forEach((d,i) => { if(i%step===0 || i===data.length-1) s += `<text class="axis" x="${x(i)}" y="${H-8}" text-anchor="middle">${dateStr(d.t)}</text>`; });
+  s += `<path d="${area}" fill="url(#areaGrad)"/><path d="${line}" fill="none" stroke="#6FF2E8" stroke-width="2" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px rgba(111,242,232,.5))"/>`;
+  s += `<line id="xh" y1="${P.t}" y2="${H-P.b}" stroke="rgba(230,223,213,.3)" stroke-dasharray="3 3" opacity="0"/><circle id="dot" r="5" fill="#6FF2E8" stroke="#16151a" stroke-width="2" opacity="0"/>`;
+  s += `<rect x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}" fill="transparent" id="hit"/></svg><div class="tip" id="tip"></div>`;
+  el.innerHTML = s;
+  const svg = el.querySelector('svg'), tip = el.querySelector('#tip'), xh = el.querySelector('#xh'), dot = el.querySelector('#dot');
+  const move = e => {
+    const r = svg.getBoundingClientRect(), mx = (e.clientX - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(data.length-1, Math.round((mx-P.l)/(W-P.l-P.r)*(data.length-1))));
+    const [px,py] = pts[i];
+    xh.setAttribute('x1',px); xh.setAttribute('x2',px); xh.setAttribute('opacity',1);
+    dot.setAttribute('cx',px); dot.setAttribute('cy',py); dot.setAttribute('opacity',1);
+    tip.innerHTML = `<span>${new Date(data[i].t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</span><b>${fmt(data[i].v)}</b><span>${data[i].n} order${data[i].n===1?'':'s'}</span>`;
+    tip.style.left = (px/W*r.width)+'px'; tip.style.top = (py/H*r.height)+'px'; tip.classList.add('on');
+  };
+  svg.addEventListener('pointermove', move);
+  svg.addEventListener('pointerleave', () => { tip.classList.remove('on'); xh.setAttribute('opacity',0); dot.setAttribute('opacity',0); });
+}
+
+/* ===== Orders ===== */
+let fStatus = 'all', q = '';
+const itemsText = o => o.items.map(i=>`${i.qty}× ${i.name} (${i.size})`).join(', ');
+function orderRow(o){
+  return `<tr data-id="${esc(o.id)}"><td><span class="oid">${esc(o.id)}</span>${o.demo?'<span class="demo-tag">DEMO</span>':''}</td><td>${timeStr(o.ts)}</td><td>${esc(o.name)}<div class="muted">${esc(o.phone)}</div></td><td>${esc(o.city)}</td><td><span class="muted">${esc(itemsText(o))}</span></td><td class="num">${fmt(S.total(o))}</td><td>${pill(o.status)}</td></tr>`;
+}
+function renderOrders(orders){
+  const counts = {all:orders.length}; S.STATUSES.forEach(s=>counts[s]=orders.filter(o=>o.status===s).length);
+  $('statusTabs').innerHTML = ['all',...S.STATUSES].map(s=>`<button data-s="${s}" aria-pressed="${s===fStatus}">${s==='all'?'All':STATUS_LABEL[s]}<span>${counts[s]}</span></button>`).join('');
+  const qq = q.toLowerCase();
+  const list = orders.filter(o => (fStatus==='all'||o.status===fStatus) && (!qq || [o.id,o.name,o.phone,o.city].join(' ').toLowerCase().includes(qq)));
+  $('ordersBody').innerHTML = list.map(orderRow).join('') || `<tr><td colspan="7" class="empty">No orders match</td></tr>`;
+}
+$('statusTabs').onclick = e => { const b = e.target.closest('button'); if(b){ fStatus = b.dataset.s; render(); } };
+$('q').oninput = e => { q = e.target.value; render(); };
+document.addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if(tr) openOrder(tr.dataset.id); });
+
+function openOrder(id){
+  const o = S.orders().find(x=>x.id===id); if(!o) return;
+  const prods = S.products();
+  $('dTitle').textContent = o.id + (o.demo ? ' · sample' : '');
+  const phoneIntl = '2' + String(o.phone).replace(/\D/g,'').replace(/^2?/, '');
+  $('dContent').innerHTML = `
+    <div><h2 class="chrome">${esc(o.name)}</h2><div style="color:var(--dim)">${timeStr(o.ts)}</div></div>
+    <div class="field"><label class="mono">Status</label><select class="inp" id="dStatus">${S.STATUSES.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${STATUS_LABEL[s]}</option>`).join('')}</select></div>
+    <dl class="kv"><dt>Phone</dt><dd>${esc(o.phone)}</dd><dt>City</dt><dd>${esc(o.city)}</dd><dt>Address</dt><dd>${esc(o.address)}</dd></dl>
+    <div class="line-items">${o.items.map(i=>{ const p = prods.find(x=>x.id===i.id) || {type:'hoodie',front:[],back:[]}; return `<div class="li"><div class="th">${S.visual(p,'front')}</div><div>${esc(i.name)}<div class="muted" style="color:var(--dim);font-size:12.5px">Size ${esc(i.size)} · ${i.qty} × ${fmt(i.price)}${i.was?` <s>${fmt(i.was)}</s> <span style="color:var(--glow)">sale</span>`:''}</div></div><b>${fmt(i.qty*i.price)}</b></div>`; }).join('')}</div>
+    <div class="totals"><div><span>Subtotal</span><span>${fmt(S.total(o)-(o.shipping||0))}</span></div><div><span>Delivery</span><span>${fmt(o.shipping||0)}</span></div><div><span>Total (cash on delivery)</span><span>${fmt(S.total(o))}</span></div></div>
+    <div class="field"><label class="mono">Private note</label><textarea class="inp" id="dNote" rows="3" placeholder="e.g. called, will receive Thursday">${esc(o.note)}</textarea></div>`;
+  $('dFoot').innerHTML = `<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${phoneIntl}?text=${encodeURIComponent(`Hi ${o.name}, this is VELOR about your order ${o.id}.`)}">Message on WhatsApp ↗</a><div style="display:flex;gap:8px"><button class="btn danger" id="dDel">Delete</button><button class="btn" id="dSave">Save</button></div>`;
+  if(S.nextStatus(o.status)) $('dContent').insertAdjacentHTML('afterbegin', `<button class="btn" id="dNext" style="justify-self:start">Mark as ${STATUS_LABEL[S.nextStatus(o.status)].toLowerCase()} →</button>`);
+  $('dSave').onclick = () => { const was = o.status, now = $('dStatus').value; S.setStatus(id, now, $('dNote').value); closeDrawer(); render();
+    toast(was!==now && now==='cancelled' ? `${id} cancelled — pieces back in stock` : was==='cancelled' && now!=='cancelled' ? `${id} restored — pieces taken from stock` : `${id} saved`); };
+  const nx = S.nextStatus(o.status);
+  if(nx) $('dNext').onclick = () => { S.setStatus(id, nx, $('dNote').value); render(); openOrder(id); toast(`${id} marked ${STATUS_LABEL[nx].toLowerCase()}`); };
+  $('dDel').onclick = () => { if(!confirm(`Delete order ${id}? This can't be undone.`)) return; S.saveOrders(S.orders().filter(x=>x.id!==id)); closeDrawer(); render(); toast(`${id} deleted`); };
+  document.body.classList.add('drawer-open');
+}
+const closeDrawer = () => document.body.classList.remove('drawer-open');
+$('dClose').onclick = closeDrawer; $('scrim').onclick = closeDrawer;
+addEventListener('keydown', e => e.key==='Escape' && closeDrawer());
+
+$('csvBtn').onclick = () => {
+  const rows = [['Order','Date','Customer','Phone','City','Address','Items','Total','Status']].concat(S.orders().map(o=>[o.id,new Date(o.ts).toISOString(),o.name,o.phone,o.city,o.address,itemsText(o),S.total(o),o.status]));
+  download('velor-orders.csv', rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'), 'text/csv');
+};
+function download(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text],{type})); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+
+/* ===== Products ===== */
+function renderProducts(){
+  const ps = S.products();
+  $('pgrid').innerHTML = ps.map((p,idx) => `
+    <form class="panel pcard" data-i="${idx}">
+      <div class="prev">${['front','back'].map(side => slotHTML(p, side)).join('')}</div>
+      <div class="body">
+        <div class="row2"><div class="field"><label class="mono">Name</label><input class="inp" name="name" value="${esc(p.name)}" required></div>
+        <div class="field"><label class="mono">Price (EGP)</label><input class="inp" name="price" type="number" min="0" value="${p.price}" required></div></div>
+        <div class="disc ${p.saleOn?'on':''}">
+          <label class="toggle"><input type="checkbox" name="saleOn" ${p.saleOn?'checked':''}> Discount</label>
+          <input class="inp" name="salePrice" type="number" min="1" placeholder="Sale price (EGP)" value="${p.salePrice||''}" ${p.saleOn?'':'disabled'}>
+          <span class="disc-pct mono">${discText(p.price, p.salePrice, p.saleOn)}</span>
+        </div>
+        <div class="field"><label class="mono">Label (e.g. New, Limited)</label><input class="inp" name="tag" value="${esc(p.tag)}"></div>
+        <div class="field"><label class="mono">Description</label><textarea class="inp" name="note" rows="2">${esc(p.note)}</textarea></div>
+        <div class="field"><label class="mono">Stock per size</label><div class="stock-grid">${S.SIZES.map(z=>{ const n = p.stock?.[z] ?? 0; return `<div class="field"><label class="mono" style="text-align:center">${z}</label><input class="inp ${n===0?'out':n<=2?'low':''}" name="stock_${z}" type="number" min="0" value="${n}"></div>`; }).join('')}</div></div>
+      </div>
+      <div class="actions"><label class="toggle"><input type="checkbox" name="visible" ${p.visible!==false?'checked':''}> On store</label><div style="display:flex;gap:8px"><button type="button" class="btn danger sm" data-del>Delete</button><button class="btn sm" type="submit">Save</button></div></div>
+    </form>`).join('');
+}
+$('pgrid').addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target, i = +f.dataset.i, ps = S.products(), p = ps[i], d = new FormData(f);
+  const saleOn = d.get('saleOn')==='on', salePrice = +d.get('salePrice') || 0, price = +d.get('price');
+  if(saleOn && !(salePrice > 0 && salePrice < price)){ toast('Sale price must be lower than the real price'); f.elements.salePrice.focus(); return; }
+  Object.assign(p, {name:d.get('name').trim(), price, tag:d.get('tag').trim(), note:d.get('note').trim(), visible:d.get('visible')==='on', saleOn, salePrice: salePrice || p.salePrice || 0});
+  p.stock = Object.fromEntries(S.SIZES.map(z=>[z, Math.max(0, +d.get('stock_'+z)||0)]));
+  S.saveProducts(ps); render(); toast(`${p.name} saved`);
+});
+$('pgrid').addEventListener('click', e => {
+  if(!e.target.closest('[data-del]')) return;
+  const i = +e.target.closest('form').dataset.i, ps = S.products();
+  if(!confirm(`Delete ${ps[i].name}? It will disappear from the store.`)) return;
+  const n = ps.splice(i,1)[0]; S.saveProducts(ps); render(); toast(`${n.name} deleted`);
+});
+/* ===== Discount ===== */
+function discText(price, sale, on){
+  price = +price; sale = +sale;
+  if(!on) return 'Off';
+  if(!(sale > 0)) return 'Enter sale price';
+  if(sale >= price) return 'Must be below price';
+  return `−${Math.round((1 - sale/price)*100)}% · saves ${fmt(price - sale)}`;
+}
+$('pgrid').addEventListener('input', ev => {
+  const f = ev.target.closest('form'); if(!f || !['saleOn','salePrice','price'].includes(ev.target.name)) return;
+  const on = f.elements.saleOn.checked;
+  f.elements.salePrice.disabled = !on;
+  f.querySelector('.disc').classList.toggle('on', on);
+  if(ev.target.name === 'saleOn' && on) f.elements.salePrice.focus();
+  const t = f.querySelector('.disc-pct'); t.textContent = discText(f.elements.price.value, f.elements.salePrice.value, on);
+  t.classList.toggle('bad', on && !(+f.elements.salePrice.value > 0 && +f.elements.salePrice.value < +f.elements.price.value));
+});
+/* ===== Product photos ===== */
+function slotHTML(p, side){
+  const src = S.photo(p, side), label = side==='front' ? 'Front photo' : 'Back photo';
+  return `<div class="slot ${src?'has':''}" data-side="${side}">
+    ${src ? `<img src="${src}" alt="${esc(p.name)} ${side}">`
+          : `<div class="slot-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Drop or click<br>to add</span></div>`}
+    <input type="file" accept="image/*" hidden data-up="${side}">
+    ${src ? `<button type="button" class="slot-rm" data-rm="${side}" aria-label="Remove ${side} photo">✕</button>` : ''}
+    <span class="slot-label mono">${label}</span>
+  </div>`;
+}
+async function setPhoto(form, side, file){
+  if(!file || !file.type.startsWith('image/')){ toast('Please choose an image file'); return; }
+  const i = +form.dataset.i, slot = form.querySelector(`.slot[data-side=${side}]`);
+  slot.classList.add('busy');
+  try {
+    const data = await S.compressImage(file);
+    const ps = S.products(); ps[i].images = Object.assign({}, ps[i].images, {[side]: data});
+    if(!S.saveProducts(ps)){ toast('Storage is full — remove some photos first'); slot.classList.remove('busy'); return; }
+    slot.outerHTML = slotHTML(ps[i], side);
+    toast(`${side==='front'?'Front':'Back'} photo saved`);
+  } catch(err){ toast('Could not read that image'); slot.classList.remove('busy'); }
+}
+$('pgrid').addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]');
+  if(rm){ e.stopPropagation(); const f = rm.closest('form'), side = rm.dataset.rm, ps = S.products(), p = ps[+f.dataset.i];
+    if(p.images) delete p.images[side]; S.saveProducts(ps); f.querySelector(`.slot[data-side=${side}]`).outerHTML = slotHTML(p, side); toast('Photo removed'); return; }
+  if(e.target.matches('input[type=file]')) return;
+  const slot = e.target.closest('.slot'); if(slot) slot.querySelector('input[type=file]').click();
+});
+$('pgrid').addEventListener('change', e => { const up = e.target.closest('[data-up]'); if(up) setPhoto(up.closest('form'), up.dataset.up, up.files[0]); });
+$('pgrid').addEventListener('dragover', e => { const s = e.target.closest('.slot'); if(s){ e.preventDefault(); s.classList.add('over'); } });
+$('pgrid').addEventListener('dragleave', e => { const s = e.target.closest('.slot'); if(s) s.classList.remove('over'); });
+$('pgrid').addEventListener('drop', e => { const s = e.target.closest('.slot'); if(!s) return; e.preventDefault(); s.classList.remove('over'); setPhoto(s.closest('form'), s.dataset.side, e.dataTransfer.files[0]); });
+$('addProduct').onclick = () => {
+  const ps = S.products();
+  ps.unshift({id:'p'+Date.now().toString(36), name:'New piece', price:1200, note:'Describe the piece.', tag:'New', type:'hoodie', front:['chest'], back:['sigil'], visible:false, stock:{S:0,M:0,L:0,XL:0}});
+  S.saveProducts(ps); render(); toast('New product added — hidden until you turn on “On store”');
+  document.querySelector('.pcard input[name=name]').select();
+};
+
+/* ===== Settings ===== */
+function renderSettings(){ const s = S.settings(), f = $('settingsForm'); ['whatsapp','instagram','tiktok','shipping','adminPin'].forEach(k => f.elements[k].value = s[k]); }
+$('settingsForm').onsubmit = e => {
+  e.preventDefault(); const f = e.target; if(!f.reportValidity()) return;
+  const s = S.settings(); ['whatsapp','instagram','tiktok','adminPin'].forEach(k => s[k] = f.elements[k].value.trim());
+  s.whatsapp = s.whatsapp.replace(/\D/g,'').replace(/^00/,'');
+  if(/^01\d{9}$/.test(s.whatsapp)) s.whatsapp = '2' + s.whatsapp;          // Egyptian local 01xxxxxxxxx → 201xxxxxxxxx
+  if(s.whatsapp && !/^\d{10,15}$/.test(s.whatsapp)){ toast('WhatsApp number looks wrong — use e.g. 201001234567'); f.elements.whatsapp.focus(); return; } s.instagram = s.instagram.replace(/^@/,''); s.tiktok = s.tiktok.replace(/^@/,''); s.shipping = +f.elements.shipping.value || 0;
+  S.saveSettings(s); renderSettings(); toast('Settings saved');
+};
+$('exportBtn').onclick = () => download(`velor-backup-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(S.exportAll(),null,2), 'application/json');
+$('importFile').onchange = async e => { const file = e.target.files[0]; if(!file) return; try { const d = JSON.parse(await file.text()); if(!d || !Array.isArray(d.products) || !Array.isArray(d.orders) || typeof d.settings !== 'object') throw 0; S.importAll(d); render(); toast('Backup restored'); } catch(err){ toast('That file is not a VELOR backup'); } e.target.value=''; };
+$('clearDemo').onclick = () => { if(!confirm('Remove all sample (DEMO) orders?')) return; S.clearDemo(); render(); toast('Sample orders removed'); };
+$('resetAll').onclick = () => { if(!confirm('Reset products, settings and orders to the original demo? This cannot be undone.')) return; S.resetAll(); try{sessionStorage.setItem('velor.admin','1')}catch(e){} render(); toast('Everything reset'); };
+
+/* keep in sync if the store is open in another tab */
+/* live: the store writes orders/stock to the same storage — refresh and announce new orders */
+let knownIds = new Set(S.orders().map(o=>o.id));
+addEventListener('storage', e => {
+  if(!e.key || !e.key.startsWith('velor.')) return;
+  const fresh = S.orders().filter(o => !knownIds.has(o.id));
+  knownIds = new Set(S.orders().map(o=>o.id));
+  if(fresh.length){ toast(`New order ${fresh[0].id} from ${fresh[0].name}`); document.title = `(${fresh.length}) New order — VELOR Admin`; }
+  render();
+});
+addEventListener('focus', () => document.title = 'VELOR Admin');
+
+render();
+</script>
+</body>
+</html>
