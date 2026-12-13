@@ -211,6 +211,13 @@ body.drawer-open .drawer{transform:none}
 .totals div:last-child{color:var(--linen);font-weight:600;font-size:16px}
 .drawer footer{padding:16px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
 
+.size-edit{min-width:560px}
+.size-edit td{padding:6px 6px}
+.size-edit td:nth-child(5){white-space:nowrap;min-width:0}
+.size-edit .inp{padding:8px 10px;font-family:var(--mono);font-size:13px}
+.size-edit tbody tr{cursor:default}
+.size-edit .rm{width:30px;height:30px;border-radius:50%;border:1px solid var(--line-2);color:var(--muted)}
+.size-edit .rm:hover{background:var(--s-cancelled);color:var(--black);border-color:var(--s-cancelled)}
 .toast{position:fixed;left:50%;bottom:24px;z-index:90;transform:translate(-50%,calc(100% + 40px));padding:12px 18px;border-radius:999px;background:linear-gradient(180deg,#fff,#e6dfd5);color:var(--black);font-weight:500;transition:transform .4s cubic-bezier(.7,0,.2,1)}
 .toast.show{transform:translate(-50%,0)}
 
@@ -345,6 +352,16 @@ body.drawer-open .drawer{transform:none}
           <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="clearDemo">Remove sample orders</button><button class="btn danger" id="resetAll">Reset everything</button></div>
         </div>
       </div>
+      <form class="panel" id="sizeForm" style="margin-top:16px">
+        <div class="ph"><h3>Size chart</h3><span class="mono">Shown in “Size &amp; care” · cm</span></div>
+        <div class="tbl-wrap" style="margin:0 -20px;padding:0 20px">
+          <table class="size-edit"><thead><tr><th>Size</th><th>Chest</th><th>Length</th><th>Sleeve</th><th>Fits height</th><th></th></tr></thead><tbody id="sizeRows"></tbody></table>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:16px">
+          <button type="button" class="btn ghost" id="addSizeRow">+ Add row</button>
+          <button class="btn" type="submit">Save size chart</button>
+        </div>
+      </form>
     </section>
   </main>
 </div>
@@ -630,8 +647,20 @@ $('addProduct').onclick = () => {
   document.querySelector('.pcard input[name=name]').select();
 };
 
+/* ===== Size chart ===== */
+const SIZE_COLS = ['size','chest','length','sleeve','height'];
+const sizeRow = r => `<tr>${SIZE_COLS.map(k=>`<td><input class="inp" data-k="${k}" value="${esc(r[k]??'')}" ${k==='size'?'required maxlength="6"':'maxlength="12"'} placeholder="${k==='height'?'160–170':k==='size'?'S':'—'}"></td>`).join('')}<td><button type="button" class="rm" aria-label="Remove row">✕</button></td></tr>`;
+function renderSizes(){ $('sizeRows').innerHTML = S.settings().sizeChart.map(sizeRow).join(''); }
+$('addSizeRow').onclick = () => { $('sizeRows').insertAdjacentHTML('beforeend', sizeRow({})); $('sizeRows').lastElementChild.querySelector('input').focus(); };
+$('sizeRows').addEventListener('click', e => { const b = e.target.closest('.rm'); if(!b) return; if($('sizeRows').children.length <= 1){ toast('Keep at least one size'); return; } b.closest('tr').remove(); });
+$('sizeForm').onsubmit = e => {
+  e.preventDefault(); if(!e.target.reportValidity()) return;
+  const rows = [...$('sizeRows').children].map(tr => Object.fromEntries([...tr.querySelectorAll('input')].map(i => [i.dataset.k, i.value.trim()])));
+  const s = S.settings(); s.sizeChart = rows; S.saveSettings(s); renderSizes(); toast('Size chart saved');
+};
+
 /* ===== Settings ===== */
-function renderSettings(){ const s = S.settings(), f = $('settingsForm'); ['whatsapp','instagram','tiktok','shipping','adminPin','heroLeft','heroRight'].forEach(k => f.elements[k].value = s[k] ?? ''); }
+function renderSettings(){ renderSizes(); const s = S.settings(), f = $('settingsForm'); ['whatsapp','instagram','tiktok','shipping','adminPin','heroLeft','heroRight'].forEach(k => f.elements[k].value = s[k] ?? ''); }
 $('settingsForm').onsubmit = e => {
   e.preventDefault(); const f = e.target; if(!f.reportValidity()) return;
   const s = S.settings(); ['whatsapp','instagram','tiktok','adminPin','heroLeft','heroRight'].forEach(k => s[k] = f.elements[k].value.trim());

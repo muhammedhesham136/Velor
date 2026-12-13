@@ -5,10 +5,18 @@
   const SIZES = ['S','M','L','XL'];
 
   const DEFAULT_PRODUCTS = [
-    {id:"sigil", name:"Sigil Hoodie", price:1450, note:"Horned V sigil across the back, thorn on the sleeve.", tag:"Bestseller", type:"hoodie", front:["chest"], back:["sigil","thornL"], visible:true, stock:{S:6,M:12,L:9,XL:4}},
-    {id:"thorn", name:"Thorn Hoodie", price:1350, note:"Barbed glow lines down both sleeves.", tag:"New", type:"hoodie", front:["thornL","thornR"], back:["thornL","thornR"], visible:true, stock:{S:8,M:10,L:11,XL:7}},
-    {id:"crest", name:"Crest Hoodie", price:1550, note:"The full VELOR crest printed large on the back.", tag:"Limited", type:"hoodie", front:["chest"], back:["crest"], visible:true, stock:{S:2,M:3,L:0,XL:1}},
-    {id:"veil",  name:"Veil Long Sleeve", price:950, note:"Heavy long-sleeve tee with the sigil over the heart.", tag:"Essential", type:"tee", front:["chestSigil"], back:["thornL"], visible:true, stock:{S:14,M:18,L:15,XL:9}},
+    {id:"siren", name:"Siren Hoodie", price:1200, tag:"Drop 01", type:"hoodie", visible:true,
+     note:"Black heavyweight hoodie. The siren emblem across the back, the medusa mark over the heart, the thorn and the horned V on the sleeves.",
+     images:{front:"assets/hoodie-front.jpg", back:"assets/hoodie-back.jpg"},
+     front:[], back:[], stock:{S:10,M:15,L:15,XL:10}},
+  ];
+  const CATALOG_VERSION = 2;   // bump when the default line-up changes, so old browsers pick it up
+
+  const DEFAULT_SIZES = [
+    {size:"S",  chest:"60", length:"68", sleeve:"58", height:"160–170"},
+    {size:"M",  chest:"63", length:"70", sleeve:"60", height:"168–178"},
+    {size:"L",  chest:"66", length:"72", sleeve:"62", height:"175–185"},
+    {size:"XL", chest:"69", length:"74", sleeve:"64", height:"182–192"},
   ];
 
   const DEFAULT_SETTINGS = {
@@ -18,7 +26,7 @@
 
   const STATUSES = ['new','confirmed','shipped','delivered','cancelled'];
 
-  const K = {p:'velor.products', o:'velor.orders', s:'velor.settings', seeded:'velor.seeded'};
+  const K = {p:'velor.products', o:'velor.orders', s:'velor.settings', seeded:'velor.seeded', cat:'velor.catalog'};
   const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch(e){ return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } };
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -76,7 +84,7 @@
         img.src = url;
       });
     },
-    settings(){ const s = Object.assign(clone(DEFAULT_SETTINGS), read(K.s, {})); delete s.marquee; return s; },
+    settings(){ const s = Object.assign(clone(DEFAULT_SETTINGS), read(K.s, {})); delete s.marquee; if(!Array.isArray(s.sizeChart) || !s.sizeChart.length) s.sizeChart = clone(DEFAULT_SIZES); return s; },
     saveSettings(s){ write(K.s, s); },
     orders(){
       if(!read(K.seeded,false)){ write(K.o, demoOrders(this.products())); write(K.seeded,true); }
@@ -111,7 +119,7 @@
     clearDemo(){ this.saveOrders(this.orders().filter(o=>!o.demo)); },
     resetAll(){ Object.values(K).forEach(k=>{ try{localStorage.removeItem(k)}catch(e){} }); },
     exportAll(){ return {products:this.products(), settings:this.settings(), orders:this.orders(), exported:new Date().toISOString()}; },
-    importAll(d){ if(d.products) this.saveProducts(d.products); if(d.settings) this.saveSettings(d.settings); if(d.orders) this.saveOrders(d.orders); write(K.seeded,true); },
+    importAll(d){ if(d.products) this.saveProducts(d.products); if(d.settings) this.saveSettings(d.settings); if(d.orders) this.saveOrders(d.orders); write(K.seeded,true); write(K.cat, CATALOG_VERSION); },
     fmt(n){ return 'EGP ' + Math.round(n).toLocaleString('en-US'); },
     garment
   };
@@ -162,6 +170,12 @@
       if(m === 'thornR') s += thorn(tee ? 'translate(378 300) rotate(-100) scale(.9,-.9)' : 'translate(374 300) rotate(-102) scale(.9,-.9)');
     }
     return s + '</svg>';
+  }
+
+  /* one-time upgrade: browsers holding the old line-up (and its sample orders) switch to the new one */
+  if(read(K.cat, 0) !== CATALOG_VERSION){
+    try{ [K.p, K.o, K.seeded].forEach(k => localStorage.removeItem(k)); localStorage.removeItem('velor-bag'); }catch(e){}
+    write(K.cat, CATALOG_VERSION);
   }
 
   window.VelorStore = Store;
