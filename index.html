@@ -135,16 +135,16 @@ section{position:relative;padding:clamp(90px,14vw,180px) var(--gutter)}
 .card .info{padding:20px 20px 22px;display:grid;gap:14px}
 .card .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .card h3{font-weight:400;font-size:28px;line-height:1}
-.card .price{font-family:var(--mono);font-size:13px;color:var(--linen)}
-/* discount: sale price laid over the struck-through real price */
-.price.on-sale{position:relative;display:inline-grid;justify-items:end;line-height:1.1;padding-top:2px}
-.price.on-sale .was{grid-area:1/1;color:var(--black-600);font-size:12px;position:relative;transform:translateY(-12px)}
-.price.on-sale .was::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:1.5px;background:var(--maroon-400);transform:rotate(-8deg);box-shadow:0 0 6px rgba(173,102,112,.6)}
-.price.on-sale .now{grid-area:1/1;transform:translateY(6px);font-size:15px;font-weight:700;color:var(--glow);text-shadow:0 0 14px var(--glow-soft)}
+.card .price,.pv-info .price{font-family:var(--mono);font-size:13px;color:var(--linen)}
+.pv-info .price.on-sale{align-items:flex-start}
+/* discount: real price struck through, sale price under it */
+.price.on-sale{display:inline-flex;flex-direction:column;align-items:flex-end;gap:3px;line-height:1.15;white-space:nowrap}
+.price.on-sale .was{font-size:13px;color:var(--linen-300);opacity:.8;text-decoration:line-through;text-decoration-color:var(--maroon-400);text-decoration-thickness:2px}
+.price.on-sale .now{font-size:16px;font-weight:700;color:var(--glow);text-shadow:0 0 14px var(--glow-soft)}
 .sale-badge{position:absolute;z-index:3;bottom:14px;left:14px;padding:6px 10px;border-radius:999px;color:var(--black);font-weight:700;
   background:linear-gradient(180deg,#dcfffb,#6FF2E8 50%,#33c2b8);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 20px var(--glow-soft)}
 .sale-txt{color:var(--glow)}
-.item s{color:var(--black-600)}
+.item s{color:var(--black-600);text-decoration-color:var(--maroon-400);text-decoration-thickness:1.5px}
 .card p{color:var(--linen-300);font-size:16px;line-height:1.4}
 .sizes{display:flex;gap:6px}
 .sizes button{width:38px;height:34px;border:1px solid rgba(230,223,213,.14);border-radius:3px;font-family:var(--mono);font-size:11px;color:var(--linen-300);transition:.25s}
@@ -235,6 +235,8 @@ tbody tr:hover td:first-child{color:var(--glow)}
 /* footer */
 footer{padding:clamp(70px,10vw,120px) var(--gutter) 30px;border-top:1px solid rgba(230,223,213,.08);overflow:hidden}
 footer .big{color:var(--linen);opacity:.92;width:100%;max-width:1400px;margin:0 auto;filter:drop-shadow(0 0 40px rgba(111,242,232,.08))}
+footer .big svg{fill:url(#darkChromeGrad)}
+footer .big{opacity:1;filter:drop-shadow(0 2px 0 rgba(255,255,255,.06)) drop-shadow(0 18px 40px rgba(0,0,0,.6))}
 footer .bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:60px;color:var(--black-600)}
 footer .bottom a:hover{color:var(--glow)}
 
@@ -267,6 +269,7 @@ body.bag-open .drawer{transform:none}
 .grid.single .info p{font-size:18px;line-height:1.5}
 .grid.single .price{font-size:16px}
 .grid.single .price.on-sale .now{font-size:20px}
+.grid.single .price.on-sale .was{font-size:13px}
 .grid.single .sizes button{width:52px;height:44px;font-size:12px}
 .grid.single .add{padding:20px 26px}
 @media(max-width:760px){.grid.single .card{grid-template-columns:1fr}.grid.single .info{padding:22px 20px 26px}}
@@ -396,6 +399,10 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
   <linearGradient id="chromeGrad" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#ffffff"/><stop offset=".36" stop-color="#ece7df"/><stop offset=".5" stop-color="#7f7a84"/>
     <stop offset=".58" stop-color="#b9b3aa"/><stop offset=".8" stop-color="#f4f0ea"/><stop offset="1" stop-color="#a8a29a"/>
+  </linearGradient>
+  <linearGradient id="darkChromeGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8d8a90"/><stop offset=".3" stop-color="#5f5c63"/><stop offset=".48" stop-color="#2f2d33"/>
+    <stop offset=".56" stop-color="#77737a"/><stop offset=".78" stop-color="#a7a3a8"/><stop offset="1" stop-color="#4a474e"/>
   </linearGradient></defs></svg>
 <template id="wm-tpl"><svg xmlns="http://www.w3.org/2000/svg" viewBox="56 306 483 230" fill="currentColor" role="img" aria-label="VELOR">
 
