@@ -51,7 +51,22 @@ nav ul a:hover::after{transform:scaleX(1)}
 .bag-btn{display:flex;align-items:center;gap:10px;padding:10px 16px;border:1px solid rgba(230,223,213,.18);border-radius:999px;transition:border-color .3s,box-shadow .3s}
 .bag-btn:hover{border-color:var(--glow);box-shadow:0 0 20px var(--glow-dim)}
 .bag-count{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--glow);color:var(--black);font-weight:700;font-size:10px;letter-spacing:0}
-@media(max-width:760px){nav ul{display:none}}
+.nav-right{display:flex;align-items:center;gap:10px}
+.menu-btn{display:none;place-content:center;gap:6px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(230,223,213,.18);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 55%,rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.menu-btn i{display:block;width:18px;height:1.5px;background:var(--linen);border-radius:2px;transition:transform .35s}
+nav.open .menu-btn i:first-child{transform:translateY(3.75px) rotate(45deg)}
+nav.open .menu-btn i:last-child{transform:translateY(-3.75px) rotate(-45deg)}
+@media(max-width:760px){
+  nav ul{display:none}
+  .menu-btn{display:grid}
+  nav.open{background:rgba(14,13,16,.96);backdrop-filter:blur(14px)}
+  nav.open ul{display:grid;position:absolute;top:100%;left:0;right:0;padding:4px var(--gutter) 18px;background:rgba(14,13,16,.96);backdrop-filter:blur(14px);border-bottom:1px solid rgba(230,223,213,.08);animation:menuIn .35s ease}
+  nav.open ul a{display:block;padding:17px 0;border-bottom:1px solid rgba(230,223,213,.07);font-size:13px;color:var(--linen)}
+  nav.open ul a::after{display:none}
+  nav .wm{width:84px}
+  .bag-btn{padding:10px 14px}
+}
+@keyframes menuIn{from{opacity:0;transform:translateY(-8px)}}
 
 /* hero */
 .hero{position:relative;height:100svh;min-height:640px;overflow:hidden;cursor:none;isolation:isolate}
@@ -155,7 +170,14 @@ section{position:relative;padding:clamp(90px,14vw,180px) var(--gutter)}
 .arch img.mirror{--flip:-1}
 .arch:nth-child(2) img{filter:none;width:96%;top:48%;-webkit-mask:radial-gradient(ellipse 50% 36% at 50% 50%,#000 70%,transparent 100%);mask:radial-gradient(ellipse 50% 36% at 50% 50%,#000 70%,transparent 100%)}
 .arch .mono{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:var(--linen-300)}
-@media(max-width:640px){.arch .mono{font-size:8px;letter-spacing:.08em;bottom:10px}.hud{display:none}.hero-copy{flex-direction:column;align-items:flex-start}}
+@media(max-width:640px){.arch .mono{font-size:8px;letter-spacing:.08em;bottom:10px}.hud{display:none}.hero-copy{flex-direction:column;align-items:flex-start}
+  /* phones: keep the hidden "revealed" text away from the headline */
+  .reveal-line{bottom:auto;top:19%;font-size:32px}
+  .hidden-words span:nth-child(1),.hidden-words span:nth-child(2),.hidden-words span:nth-child(4){display:none}
+  .hidden-words span:nth-child(3){top:auto!important;bottom:36%;left:var(--gutter)!important;font-size:10px}
+  .hero-copy{bottom:5vh}
+  .hero-copy h1{font-size:40px}
+}
 .mf-text{max-width:900px;margin:clamp(60px,9vw,120px) auto 0;text-align:center}
 .mf-text p{font-size:clamp(28px,3.8vw,54px);font-weight:300;line-height:1.15}
 .mf-text p .w{opacity:.12;transition:opacity .6s,color .6s,text-shadow .6s}
@@ -364,7 +386,10 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
     <li><a href="#details">Details</a></li>
     <li><a href="#sizing">Sizing</a></li>
   </ul>
-  <button class="bag-btn mono" id="bagBtn" aria-label="Open bag">Bag <span class="bag-count" id="bagCount">0</span></button>
+  <div class="nav-right">
+    <button class="bag-btn mono" id="bagBtn" aria-label="Open bag">Bag <span class="bag-count" id="bagCount">0</span></button>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
 </nav>
 
 <header class="hero" id="top">
@@ -546,6 +571,11 @@ setTimeout(() => document.getElementById('intro').classList.add('done'), 1900);
 /* ===== Nav ===== */
 const nav = document.getElementById('nav');
 addEventListener('scroll', () => nav.classList.toggle('solid', scrollY > 40), {passive:true});
+const menuBtn = document.getElementById('menuBtn');
+const setMenu = v => { nav.classList.toggle('open', v); menuBtn.setAttribute('aria-expanded', v); };
+menuBtn.onclick = () => setMenu(!nav.classList.contains('open'));
+nav.querySelectorAll('ul a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+addEventListener('keydown', ev => ev.key === 'Escape' && setMenu(false));
 
 /* ===== Hero flashlight ===== */
 const hero = document.querySelector('.hero'), lit = hero.querySelector('.layer.lit'), cursor = document.getElementById('cursor');
