@@ -96,10 +96,6 @@ nav.open .menu-btn i:last-child{transform:translateY(-3.75px) rotate(-45deg)}
 
 /* HUD frame */
 .hud{position:absolute;inset:clamp(70px,9vh,96px) var(--gutter) auto;z-index:4;display:flex;justify-content:space-between;color:var(--black-600);pointer-events:none}
-.hud-corners::before,.hud-corners::after,.hud-corners i::before,.hud-corners i::after{content:"";position:absolute;width:18px;height:18px;border-color:rgba(230,223,213,.25);border-style:solid}
-.hud-corners{position:absolute;inset:clamp(64px,8vh,90px) calc(var(--gutter) - 12px) 3vh;z-index:4;pointer-events:none}
-.hud-corners::before{top:0;left:0;border-width:1px 0 0 1px}.hud-corners::after{top:0;right:0;border-width:1px 1px 0 0}
-.hud-corners i::before{bottom:0;left:0;border-width:0 0 1px 1px}.hud-corners i::after{bottom:0;right:0;border-width:0 1px 1px 0}
 .barcode{height:22px;width:120px;background:repeating-linear-gradient(90deg,var(--black-600) 0 1px,transparent 1px 3px,var(--black-600) 3px 5px,transparent 5px 6px,var(--black-600) 6px 7px,transparent 7px 10px)}
 
 .btn{display:inline-flex;align-items:center;gap:14px;padding:16px 26px;border:1px solid var(--glow);color:var(--glow);border-radius:999px;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;position:relative;overflow:hidden;transition:color .4s,box-shadow .4s;isolation:isolate}
@@ -396,7 +392,6 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
     <div class="reveal-line">what light conceals.</div>
   </div>
   <canvas id="ash"></canvas>
-  <div class="hud-corners"><i></i></div>
   <div class="hud mono"><span>VELOR / EST. 2025</span><span class="barcode"></span><span>Drop 01 — Live</span></div>
   <div class="hint mono">move to reveal</div>
   <div class="hero-copy">
