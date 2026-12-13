@@ -12,7 +12,8 @@
   ];
 
   const DEFAULT_SETTINGS = {
-    whatsapp:"", instagram:"ve1_or", tiktok:"ve1or.eg", shipping:70, adminPin:"1666"
+    whatsapp:"", instagram:"ve1_or", tiktok:"ve1or.eg", shipping:70, adminPin:"1666",
+    heroLeft:"VELOR / EST. 2025", heroRight:"Drop 01 — Live"
   };
 
   const STATUSES = ['new','confirmed','shipped','delivered','cancelled'];

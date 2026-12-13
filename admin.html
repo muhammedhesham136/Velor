@@ -327,6 +327,10 @@ body.drawer-open .drawer{transform:none}
             <div class="field"><label class="mono">TikTok</label><input class="inp" name="tiktok"></div>
           </div>
           <div class="row2">
+            <div class="field"><label class="mono">Hero label — left</label><input class="inp" name="heroLeft" maxlength="40" placeholder="VELOR / EST. 2025"></div>
+            <div class="field"><label class="mono">Hero label — right</label><input class="inp" name="heroRight" maxlength="40" placeholder="Drop 01 — Live"></div>
+          </div>
+          <div class="row2">
             <div class="field"><label class="mono">Delivery fee (EGP)</label><input class="inp" name="shipping" type="number" min="0"></div>
             <div class="field"><label class="mono">Admin PIN (4 digits)</label><input class="inp" name="adminPin" pattern="[0-9]{4}" maxlength="4" inputmode="numeric"></div>
           </div>
@@ -627,10 +631,10 @@ $('addProduct').onclick = () => {
 };
 
 /* ===== Settings ===== */
-function renderSettings(){ const s = S.settings(), f = $('settingsForm'); ['whatsapp','instagram','tiktok','shipping','adminPin'].forEach(k => f.elements[k].value = s[k]); }
+function renderSettings(){ const s = S.settings(), f = $('settingsForm'); ['whatsapp','instagram','tiktok','shipping','adminPin','heroLeft','heroRight'].forEach(k => f.elements[k].value = s[k] ?? ''); }
 $('settingsForm').onsubmit = e => {
   e.preventDefault(); const f = e.target; if(!f.reportValidity()) return;
-  const s = S.settings(); ['whatsapp','instagram','tiktok','adminPin'].forEach(k => s[k] = f.elements[k].value.trim());
+  const s = S.settings(); ['whatsapp','instagram','tiktok','adminPin','heroLeft','heroRight'].forEach(k => s[k] = f.elements[k].value.trim());
   s.whatsapp = s.whatsapp.replace(/\D/g,'').replace(/^00/,'');
   if(/^01\d{9}$/.test(s.whatsapp)) s.whatsapp = '2' + s.whatsapp;          // Egyptian local 01xxxxxxxxx → 201xxxxxxxxx
   if(s.whatsapp && !/^\d{10,15}$/.test(s.whatsapp)){ toast('WhatsApp number looks wrong — use e.g. 201001234567'); f.elements.whatsapp.focus(); return; } s.instagram = s.instagram.replace(/^@/,''); s.tiktok = s.tiktok.replace(/^@/,''); s.shipping = +f.elements.shipping.value || 0;
