@@ -331,7 +331,7 @@ body.drawer-open .drawer{transform:none}
           <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="inp" id="crmQ" placeholder="Search name, phone, email, @"></label>
         </div>
         <div class="tbl-wrap"><table>
-          <thead><tr><th>Name</th><th>Contact</th><th>Source</th><th>Joined</th><th class="num">Orders</th><th class="num">Spent</th><th>Stage</th></tr></thead>
+          <thead><tr><th>Name</th><th>Contact</th><th>Source</th><th>Joined</th><th class="num">Orders</th><th class="num">Spent</th><th>Profile</th><th>Stage</th></tr></thead>
           <tbody id="crmBody"></tbody>
         </table></div>
       </div>
@@ -418,7 +418,7 @@ body.drawer-open .drawer{transform:none}
 <aside class="drawer" id="drawer" aria-label="Order details"><header><span class="mono" id="dTitle">Order</span><button class="btn ghost sm" id="dClose">Close ✕</button></header><div class="content" id="dContent"></div><footer id="dFoot"></footer></aside>
 <div class="toast" id="toast"></div>
 
-<script src="assets/store.js?v=14"></script>
+<script src="assets/store.js?v=15"></script>
 <script>
 const S = window.VelorStore, $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -593,7 +593,7 @@ function renderCrm(){
   $('crmBody').innerHTML = list.map(c => `<tr data-cid="${esc(c.id)}"><td>${esc(c.name||'—')}${c.demo?'<span class="demo-tag">DEMO</span>':''}<div class="muted">${esc(c.city||'')}</div></td>
     <td>${esc(c.phone||'')}<div class="muted">${esc(c.email||'')}${c.instagram?` · @${esc(c.instagram)}`:''}</div></td>
     <td>${SOURCE[c.source]||esc(c.source)}${c.newsletter?' <span class="mono" style="color:var(--glow)" title="Wants drop alerts">✦</span>':''}</td>
-    <td>${dateStr(c.signedUp||c.created)}</td><td class="num">${c.orders}</td><td class="num">${c.spent?fmt(c.spent):'—'}</td><td>${stagePill(c)}</td></tr>`).join('') || `<tr><td colspan="7" class="empty">No one here yet — profiles from the store appear here</td></tr>`;
+    <td>${dateStr(c.signedUp||c.created)}</td><td class="num">${c.orders}</td><td class="num">${c.spent?fmt(c.spent):'—'}</td><td><span class="mono" style="color:${S.completion(c).pct===100?'var(--s-delivered)':'var(--muted)'}">${S.completion(c).pct}%</span></td><td>${stagePill(c)}</td></tr>`).join('') || `<tr><td colspan="8" class="empty">No one here yet — profiles from the store appear here</td></tr>`;
 }
 $('crmTabs').onclick = e => { const b = e.target.closest('button'); if(b){ crmTab = b.dataset.k; renderCrm(); } };
 $('crmQ').oninput = e => { crmQ = e.target.value; renderCrm(); };
@@ -605,9 +605,10 @@ function openCustomer(id){
   $('dTitle').textContent = (STAGE[c.stageAuto] + ' · ' + (SOURCE[c.source]||c.source)).toUpperCase();
   $('dContent').innerHTML = `
     <div><h2 class="chrome">${esc(c.name||'—')}</h2><div style="color:var(--dim)">Joined ${dateStr(c.signedUp||c.created)}${c.lastSeen?` · last active ${dateStr(c.lastSeen)}`:''}</div></div>
+    ${(() => { const m = S.completion(c); return `<div class="field"><label class="mono">Profile ${m.pct}% complete</label><div class="bar-row" style="grid-template-columns:1fr"><div class="track"><div class="fill" style="width:${m.pct}%"></div></div></div>${m.missing.length?`<div class="muted" style="color:var(--dim);font-size:12.5px">Missing: ${m.missing.join(', ')}</div>`:''}</div>`; })()}
     <dl class="kv"><dt>Phone</dt><dd>${esc(c.phone||'—')}</dd><dt>Email</dt><dd>${c.email?`<a href="mailto:${esc(c.email)}" style="color:var(--glow)">${esc(c.email)}</a>`:'—'}</dd>
       <dt>Instagram</dt><dd>${c.instagram?`<a href="https://www.instagram.com/${esc(c.instagram)}/" target="_blank" rel="noopener" style="color:var(--glow)">@${esc(c.instagram)}</a>`:'—'}</dd>
-      <dt>City</dt><dd>${esc(c.city||'—')}</dd><dt>Drop alerts</dt><dd>${c.newsletter?'Yes':'No'}</dd>
+      <dt>City</dt><dd>${esc(c.city||'—')}</dd><dt>Address</dt><dd>${esc(c.address||'—')}</dd><dt>Drop alerts</dt><dd>${c.newsletter?'Yes':'No'}</dd>
       <dt>Orders</dt><dd>${c.orders} · ${fmt(c.spent)} spent</dd></dl>
     <div class="field"><label class="mono">Stage</label><select class="inp" id="cStage"><option value="auto">Automatic (${STAGE[c.spent>0?'customer':'lead']})</option><option value="vip" ${c.stage==='vip'?'selected':''}>VIP</option></select></div>
     <div class="field"><label class="mono">Notes</label><textarea class="inp" id="cNote" rows="3" placeholder="e.g. wants XL in the next drop">${esc(c.notes||'')}</textarea></div>
@@ -619,7 +620,7 @@ function openCustomer(id){
   document.body.classList.add('drawer-open');
 }
 $('crmCsv').onclick = () => {
-  const rows = [['Name','Phone','Email','Instagram','City','Source','Joined','Orders','Spent','Stage','Drop alerts','Notes']].concat(S.crm().map(c=>[c.name,c.phone,c.email,c.instagram?'@'+c.instagram:'',c.city,SOURCE[c.source]||c.source,new Date(c.signedUp||c.created).toISOString().slice(0,10),c.orders,c.spent,STAGE[c.stageAuto],c.newsletter?'yes':'no',c.notes]));
+  const rows = [['Name','Phone','Email','Instagram','City','Address','Profile %','Source','Joined','Orders','Spent','Stage','Drop alerts','Notes']].concat(S.crm().map(c=>[c.name,c.phone,c.email,c.instagram?'@'+c.instagram:'',c.city,c.address,S.completion(c).pct,SOURCE[c.source]||c.source,new Date(c.signedUp||c.created).toISOString().slice(0,10),c.orders,c.spent,STAGE[c.stageAuto],c.newsletter?'yes':'no',c.notes]));
   download('velor-customers.csv', rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n'), 'text/csv');
 };
 

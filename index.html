@@ -435,6 +435,16 @@ body.pv-open{overflow:hidden}
 .or{display:flex;align-items:center;gap:12px;color:var(--black-600)}
 .or::before,.or::after{content:"";flex:1;height:1px;background:rgba(230,223,213,.1)}
 .acct-err{padding:10px 12px;border-radius:10px;border:1px solid rgba(173,102,112,.5);background:rgba(90,30,42,.25);color:#e7b9bf!important;font-size:15px!important}
+.meter{display:grid;gap:8px;padding:14px;border-radius:14px;border:1px solid rgba(111,242,232,.25);background:linear-gradient(180deg,rgba(111,242,232,.06),rgba(111,242,232,.01))}
+.meter-top{display:flex;justify-content:space-between;align-items:baseline}
+.meter-top .mono{color:var(--linen-300)}
+.meter-top b{font-family:var(--mono);font-weight:700;color:var(--glow);text-shadow:0 0 12px var(--glow-soft)}
+.meter-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.meter-bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(180deg,#d8fffb,#6FF2E8 50%,#35c3b9);box-shadow:0 0 12px var(--glow-soft);transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.meter p{font-size:14px!important;color:var(--linen-300)}
+.meter.done{border-color:rgba(98,214,158,.35)}
+.acct-grid input.need{border-color:rgba(111,242,232,.45)}
+.co-save{font-size:14px!important}
 .acct-me{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid rgba(230,223,213,.1);background:rgba(255,255,255,.03)}
 .acct-me img{width:44px;height:44px;border-radius:50%;object-fit:cover}
 .acct-me .via{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--glow)}
@@ -674,6 +684,7 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
       <input name="phone" placeholder="Phone (01…)" required pattern="0?1[0-9]{9}" inputmode="tel" autocomplete="tel">
       <input name="city" placeholder="City / governorate" required>
       <input name="address" placeholder="Street, building, apartment" required autocomplete="street-address">
+      <label class="acct-check co-save" id="coSave" hidden><input type="checkbox" name="saveProfile" checked> Save these delivery details to my profile</label>
     </form>
     <div class="pay-opts" id="payOpts" role="radiogroup" aria-label="Payment method"></div>
     <div class="row"><span>Subtotal</span><span id="subtotal">EGP 0</span></div>
@@ -715,6 +726,11 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
     </div>
     <p id="acctSub">Check out faster and hear about new drops before anyone else.</p>
     <p class="acct-err" id="acctErr" role="alert" hidden></p>
+    <div class="meter" id="acctMeter" hidden>
+      <div class="meter-top"><span class="mono">Profile</span><b id="meterPct">0%</b></div>
+      <div class="meter-bar"><i id="meterFill"></i></div>
+      <p id="meterHint"></p>
+    </div>
     <div class="social" id="social">
       <div class="g-slot" id="gSlot"></div>
       <button type="button" class="soc soc-google" data-p="google" id="gFallback"><svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.4-1.7 4-5.4 4-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.6 14.6 2.6 12 2.6 6.8 2.6 2.6 6.8 2.6 12s4.2 9.4 9.4 9.4c5.4 0 9-3.8 9-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg><span>Continue with Google</span></button>
@@ -729,6 +745,7 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
         <input name="email" type="email" placeholder="Email (optional)" autocomplete="email">
         <input name="instagram" placeholder="Instagram @ (optional)">
         <input name="city" placeholder="City / governorate" autocomplete="address-level1">
+        <input name="address" placeholder="Delivery address (optional)" autocomplete="street-address" data-me-only>
       </div>
       <label class="acct-check"><input type="checkbox" name="newsletter" checked> Tell me when new drops land</label>
       <button class="btn" type="submit" id="acctSave">Create profile <span>→</span></button>
@@ -742,7 +759,7 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
 </div>
 <div class="toast mono" id="toast"></div>
 
-<script src="assets/store.js?v=14"></script>
+<script src="assets/store.js?v=15"></script>
 <script>
 /* ===== Data comes from the shared store (edited in admin.html) ===== */
 const Store = window.VelorStore;
@@ -956,6 +973,7 @@ function setMode(mode){
     $('acctSub').innerHTML = `<span class="acct-me">${me.picture?`<img src="${e(me.picture)}" alt="">`:''}<span><span class="via">Signed in with ${e(PROVIDER[me.via]||'phone')}</span><br>${e(me.email || me.phone || '')}</span></span>`;
     $('social').hidden = true; document.querySelector('.or').hidden = true; loginForm.hidden = true; acctForm.hidden = false;
     $('acctSave').innerHTML = 'Save changes <span>→</span>'; acctForm.elements.phone.required = false;
+    renderMeter(me);
   } else if(mode === 'login'){
     $('acctKicker').textContent = 'Welcome back'; $('acctTitle').textContent = 'Log in';
     $('acctSub').textContent = 'Use the same way you signed up.';
@@ -968,20 +986,29 @@ function setMode(mode){
     acctForm.hidden = false; loginForm.hidden = true; $('acctSave').innerHTML = 'Create profile <span>→</span>'; acctForm.elements.phone.required = true;
   }
   $('acctOut').hidden = !me;
+  acctForm.elements.address.hidden = !me; if(!me) $('acctMeter').hidden = true;
   document.querySelectorAll('.soc span').forEach(sp => sp.textContent = sp.textContent.replace(/^(Continue|Sign up|Log in) with/, mode === 'login' ? 'Log in with' : 'Sign up with'));
   renderGoogle();
 }
 function openAcct(mode){
   const me = Store.me();
-  ['name','phone','email','instagram','city'].forEach(k => acctForm.elements[k].value = me?.[k] ? (k==='instagram' ? '@'+me[k] : me[k]) : '');
+  ['name','phone','email','instagram','city','address'].forEach(k => acctForm.elements[k].value = me?.[k] ? (k==='instagram' ? '@'+me[k] : me[k]) : '');
   acctForm.elements.newsletter.checked = me ? me.newsletter !== false : true;
   loginForm.reset(); setMode(mode || 'signup');
   acct.hidden = false; requestAnimationFrame(() => acct.classList.add('open')); document.body.classList.add('pv-open');
 }
+function renderMeter(me){
+  const {pct, missing} = Store.completion(me);
+  $('acctMeter').hidden = false; $('acctMeter').classList.toggle('done', pct === 100);
+  $('meterPct').textContent = pct + '%'; requestAnimationFrame(() => $('meterFill').style.width = pct + '%');
+  $('meterHint').textContent = pct === 100 ? 'Complete — checkout is now one tap.' : `Add your ${missing.join(', ').replace(/, ([^,]*)$/, ' and $1').toLowerCase()} to finish your profile.`;
+  const map = {Name:'name', Phone:'phone', Email:'email', City:'city', 'Delivery address':'address', Instagram:'instagram'};
+  acctForm.querySelectorAll('.acct-grid input').forEach(i => i.classList.toggle('need', missing.some(m => map[m] === i.name)));
+}
 function closeAcct(){ acct.classList.remove('open'); document.body.classList.remove('pv-open'); setTimeout(() => acct.hidden = true, 320); }
 function markAcct(){ $('acctDot').hidden = !Store.me(); }
 function signIn(c, via, extra){
-  Store.setMe(Object.assign({id:c.id, name:c.name||'', phone:c.phone||'', email:c.email||'', instagram:c.instagram||'', city:c.city||'', newsletter:c.newsletter !== false, via}, extra||{}));
+  Store.setMe(Object.assign({id:c.id, name:c.name||'', phone:c.phone||'', email:c.email||'', instagram:c.instagram||'', city:c.city||'', address:c.address||'', newsletter:c.newsletter !== false, via}, extra||{}));
   markAcct(); closeAcct();
 }
 $('acctBtn').onclick = () => openAcct(); $('acctClose').onclick = closeAcct;
@@ -995,9 +1022,9 @@ acctForm.onsubmit = ev => {
   const d = Object.fromEntries(new FormData(acctForm)), me = Store.me();
   if(!me){ const exists = Store.findCustomer({phone:d.phone, email:d.email});
     if(exists && exists.signedUp){ acctError('You already have a profile with this phone or email — log in instead.'); setTimeout(() => { setMode('login'); loginForm.elements.id.value = d.phone; }, 1400); return; } }
-  const c = Store.upsertCustomer({name:d.name, phone:d.phone, email:d.email, instagram:d.instagram, city:d.city, newsletter:d.newsletter === 'on', source: me ? undefined : 'signup', provider: me ? undefined : 'phone'});
+  const c = Store.upsertCustomer({id: me ? me.id : undefined, name:d.name, phone:d.phone, email:d.email, instagram:d.instagram, city:d.city, address: me ? d.address : undefined, newsletter:d.newsletter === 'on', source: me ? undefined : 'signup', provider: me ? undefined : 'phone'});
   signIn(c, me ? me.via : 'signup', me && me.picture ? {picture:me.picture} : null);
-  toast(me ? 'Profile saved' : `Welcome to VELOR, ${(c.name||'').split(' ')[0]}`);
+  toast(me ? `Profile saved · ${Store.completion(Store.me()).pct}% complete` : `Welcome to VELOR, ${(c.name||'').split(' ')[0]}`);
 };
 /* log in with phone or email — only if that profile exists */
 loginForm.onsubmit = ev => {
@@ -1050,7 +1077,8 @@ $('checkout').onclick = async () => {
   if(!bag.length){ toast('Your bag is empty'); return; }
   const f = $('checkoutForm');
   if(!f.classList.contains('open')){ f.classList.add('open'); $('checkout').innerHTML = 'Confirm order <span>→</span>';
-    const me = Store.me(); if(me) ['name','phone','city'].forEach(k => { if(!f.elements[k].value && me[k]) f.elements[k].value = me[k]; });
+    const me = Store.me(); if(me) ['name','phone','city','address'].forEach(k => { if(!f.elements[k].value && me[k]) f.elements[k].value = me[k]; });
+    $('coSave').hidden = !me;
     (me ? f.elements.address : f.querySelector('input')).focus(); return; }
   if(!f.reportValidity()) return;
   // re-check stock against the latest data (admin may have changed it)
@@ -1058,9 +1086,14 @@ $('checkout').onclick = async () => {
   const d = Object.fromEntries(new FormData(f));
   const items = bag.map(b => { const p = product(b.id); return {id:p.id, name:p.name, size:b.size, qty:b.qty, price:Store.price(p), ...(Store.onSale(p)?{was:+p.price}:{})}; });
   const method = d.pay || Store.payMethods(SETTINGS)[0].id;
-  const order = Store.addOrder({name:d.name.trim(), phone:d.phone.trim(), city:d.city.trim(), address:d.address.trim(), items, shipping:+SETTINGS.shipping||0, note:'', payment:{method}});
+  const order = Store.addOrder({name:d.name.trim(), phone:d.phone.trim(), city:d.city.trim(), address:d.address.trim(), items, shipping:+SETTINGS.shipping||0, note:'', payment:{method}, customerId: Store.me()?.id});
   const lines = items.map(i => `• ${i.name} — size ${i.size} × ${i.qty} = ${fmt(i.price*i.qty)}${i.was?` (sale, was ${fmt(i.was)} each)`:''}`);
   lastMsg = `Hi VELOR, order ${order.id}:\n${lines.join('\n')}\nDelivery: ${fmt(order.shipping)}\nTotal: ${fmt(Store.total(order))}\nPayment: ${Store.payLabel(order)}${method !== 'cod' ? ' (screenshot attached)' : ''}\n\nName: ${order.name}\nPhone: ${order.phone}\nAddress: ${order.address}, ${order.city}`;
+  const meNow = Store.me();
+  if(meNow && d.saveProfile === 'on'){ // keep the delivery details on the customer's account
+    const c = Store.upsertCustomer({id:meNow.id, name:d.name, phone:d.phone, city:d.city, address:d.address});
+    Store.setMe(Object.assign({}, meNow, {name:c.name, phone:c.phone, city:c.city, address:c.address}));
+  }
   bag = []; save(); f.reset(); f.classList.remove('open'); $('checkout').innerHTML = 'Send order <span>→</span>';
   refreshData(); renderBag(); renderGrid(); renderLive();
   // confirmation screen

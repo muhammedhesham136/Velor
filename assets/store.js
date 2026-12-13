@@ -100,7 +100,7 @@
       order.payment = {method:m, status: m === 'cod' ? 'cod' : 'awaiting'};
       all.unshift(order); this.saveOrders(all);
       this.adjustStock(order.items, -1);
-      this.upsertCustomer({name:order.name, phone:order.phone, city:order.city, source:'order'});
+      this.upsertCustomer({id:order.customerId, name:order.name, phone:order.phone, city:order.city, source:'order'});
       return order;
     },
     /* sign -1 takes pieces out of stock, +1 puts them back (e.g. cancelled order) */
@@ -142,9 +142,9 @@
     /* add or update one person, matched by phone or email */
     upsertCustomer(d){
       const all = this.customers(), phone = this.normPhone(d.phone), email = String(d.email||'').trim().toLowerCase(), now = Date.now();
-      let c = all.find(x => (d.provider && d.pid && x.providers && x.providers[d.provider] === d.pid) || (phone && x.phone === phone) || (email && x.email === email));
+      let c = all.find(x => (d.id && x.id === d.id) || (d.provider && d.pid && x.providers && x.providers[d.provider] === d.pid) || (phone && x.phone === phone) || (email && x.email === email));
       if(!c){ c = {id:'C' + now.toString(36) + Math.random().toString(36).slice(2,5), created:now, stage:'lead', notes:'', source:d.source||'signup'}; all.unshift(c); }
-      Object.entries({name:d.name, phone, email, instagram:String(d.instagram||'').replace(/^@/,'').trim(), city:d.city, newsletter:d.newsletter})
+      Object.entries({name:d.name, phone, email, instagram:d.instagram === undefined ? undefined : String(d.instagram||'').replace(/^@/,'').trim(), city:d.city, address:d.address, newsletter:d.newsletter})
         .forEach(([k,v]) => { if(v !== undefined && v !== '' && v !== null) c[k] = typeof v === 'string' ? v.trim() : v; });
       if(['signup','google','instagram','tiktok'].includes(d.source) || (d.provider && d.provider !== 'phone')){ c.signedUp = c.signedUp || now; c.via = c.via || (d.provider === 'phone' ? 'signup' : d.provider || d.source); }
       if(d.provider && d.pid){ c.providers = Object.assign({}, c.providers, {[d.provider]: d.pid}); }
@@ -171,6 +171,9 @@
       if(!c) return; Object.assign(c, patch); this.saveCustomers(all); return c;
     },
     me(){ return read(K.me, null); },
+    /* how complete a profile is: which details are still missing */
+    PROFILE_FIELDS: [['name','Name'],['phone','Phone'],['email','Email'],['city','City'],['address','Delivery address'],['instagram','Instagram']],
+    completion(c){ c = c || {}; const missing = this.PROFILE_FIELDS.filter(([k]) => !String(c[k]||'').trim()); return {pct: Math.round((1 - missing.length / this.PROFILE_FIELDS.length) * 100), missing: missing.map(m => m[1])}; },
     setMe(m){ m ? write(K.me, m) : (()=>{ try{ localStorage.removeItem(K.me); }catch(e){} })(); },
     total(o){ return o.items.reduce((a,i)=>a+i.price*i.qty,0) + (o.shipping||0); },
     clearDemo(){ this.saveOrders(this.orders().filter(o=>!o.demo)); },
