@@ -122,11 +122,10 @@
     /* payment methods the store currently offers (from Settings) */
     payMethods(st){
       st = st || this.settings(); const m = [];
-      if(st.payCod !== false) m.push({id:'cod', label:'Cash on delivery', sub:'Pay the courier when it arrives'});
-      if(st.payInstapay || st.payInstapayLink) m.push({id:'instapay', label:'InstaPay', sub:'Transfer now, send us the screenshot'});
-      if(st.payWallet) m.push({id:'wallet', label:st.payWalletName || 'Mobile wallet', sub:'Transfer now, send us the screenshot'});
-      if(st.payIban) m.push({id:'bank', label:'Bank transfer', sub:'Transfer now, send us the screenshot'});
-      if(!m.length) m.push({id:'cod', label:'Cash on delivery', sub:'Pay the courier when it arrives'});
+      if(st.payCod !== false) m.push({id:'cod', label:'Cash on delivery', short:'Cash', sub:'Pay the courier when your order arrives'});
+      m.push({id:'instapay', label:'InstaPay', short:'InstaPay', sub:'Transfer now and send us the screenshot', ready:!!(st.payInstapay || st.payInstapayLink)});
+      m.push({id:'wallet', label:st.payWalletName || 'Vodafone Cash', short:'Wallet', sub:'Transfer from your wallet and send us the screenshot', ready:!!st.payWallet});
+      if(st.payIban) m.push({id:'bank', label:'Bank transfer', short:'Bank', sub:'Transfer and send us the screenshot', ready:true});
       return m;
     },
     payLabel(o){ const m = (o.payment||{}).method || 'cod'; return {cod:'Cash on delivery', instapay:'InstaPay', wallet:this.settings().payWalletName || 'Wallet', bank:'Bank transfer'}[m] || m; },

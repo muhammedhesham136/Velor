@@ -377,7 +377,7 @@ body.drawer-open .drawer{transform:none}
         </div>
       </div>
       <form class="panel" id="payForm" style="margin-top:16px;display:grid;gap:14px">
-        <div class="ph" style="margin:0"><h3>Payment methods</h3><span class="mono">Only filled-in methods show at checkout</span></div>
+        <div class="ph" style="margin:0"><h3>Payment methods</h3><span class="mono">Cash, InstaPay &amp; wallet always show · add details so customers see them</span></div>
         <label class="toggle"><input type="checkbox" name="payCod"> Cash on delivery</label>
         <div class="row2">
           <div class="field"><label class="mono">InstaPay address</label><input class="inp" name="payInstapay" placeholder="e.g. velor@instapay"></div>
@@ -412,7 +412,7 @@ body.drawer-open .drawer{transform:none}
 <aside class="drawer" id="drawer" aria-label="Order details"><header><span class="mono" id="dTitle">Order</span><button class="btn ghost sm" id="dClose">Close ✕</button></header><div class="content" id="dContent"></div><footer id="dFoot"></footer></aside>
 <div class="toast" id="toast"></div>
 
-<script src="assets/store.js?v=11"></script>
+<script src="assets/store.js?v=13"></script>
 <script>
 const S = window.VelorStore, $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -763,7 +763,6 @@ $('payForm').onsubmit = e => {
   const s = S.settings(); s.payCod = f.elements.payCod.checked; PAY_KEYS.forEach(k => s[k] = f.elements[k].value.trim()); s.payWalletName = s.payWalletName || 'Vodafone Cash';
   s.payWallet = s.payWallet.replace(/[^\d+]/g,'');
   if(s.payWallet && !/^(\+?20)?0?1\d{9}$/.test(s.payWallet)){ toast('Wallet number looks wrong — use e.g. 01001234567'); f.elements.payWallet.focus(); return; }
-  if(!s.payCod && !s.payInstapay && !s.payInstapayLink && !s.payWallet && !s.payIban){ toast('Keep at least one way to pay'); return; }
   S.saveSettings(s); renderPay(); toast('Payment methods saved');
 };
 

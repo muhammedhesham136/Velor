@@ -298,15 +298,20 @@ body.bag-open .drawer{transform:none}
 .total-row{padding-top:10px;border-top:1px solid rgba(230,223,213,.08);font-size:15px!important;color:var(--linen)}
 .qty button:disabled{opacity:.3;cursor:not-allowed}
 .co-form{display:none;gap:8px}
-.pay-opts{border:0;display:grid;gap:8px;margin-top:6px}
-.pay-opts legend{color:var(--black-600);margin-bottom:8px}
-.pay-opt{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:12px 14px;border-radius:12px;cursor:pointer;
-  border:1px solid rgba(230,223,213,.14);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01));transition:border-color .25s,box-shadow .25s}
-.pay-opt input{grid-row:span 2;appearance:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--linen-300);margin:0;transition:.2s}
-.pay-opt input:checked{border-color:var(--glow);background:radial-gradient(circle,var(--glow) 0 4px,transparent 5px);box-shadow:0 0 10px var(--glow-soft)}
-.pay-opt b{font-weight:400;font-size:16px}
-.pay-opt span{color:var(--black-600);font-size:13px}
-.pay-opt:has(input:checked){border-color:rgba(111,242,232,.5);box-shadow:inset 0 0 14px var(--glow-dim)}
+.pay-opts{display:grid;gap:8px}
+.pay-opts[hidden]{display:none}
+.pay-head{display:flex;justify-content:space-between;align-items:baseline;color:var(--black-600)}
+.pay-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.pay-opt{position:relative;display:grid;justify-items:center;gap:6px;padding:12px 6px 10px;border-radius:12px;cursor:pointer;text-align:center;
+  border:1px solid rgba(230,223,213,.14);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01));transition:border-color .25s,box-shadow .25s,transform .2s}
+.pay-opt:hover{border-color:rgba(230,223,213,.3)}
+.pay-opt input{position:absolute;opacity:0;pointer-events:none}
+.pay-opt svg{width:22px;height:22px;color:var(--linen-300);transition:color .25s}
+.pay-opt b{font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--linen-300);line-height:1.2}
+.pay-opt:has(input:checked){border-color:rgba(111,242,232,.6);box-shadow:inset 0 0 16px var(--glow-dim),0 0 18px -6px var(--glow-soft)}
+.pay-opt:has(input:checked) svg,.pay-opt:has(input:checked) b{color:var(--glow)}
+.pay-opt:has(input:focus-visible){outline:2px solid var(--glow);outline-offset:2px}
+.pay-sub{font-size:14px;color:var(--linen-300);min-height:1.3em}
 .pay-box{width:100%;display:grid;gap:10px;padding:16px;border-radius:14px;text-align:left;border:1px solid rgba(111,242,232,.35);background:linear-gradient(180deg,rgba(111,242,232,.07),rgba(111,242,232,.02))}
 .pay-box[hidden]{display:none}
 .pay-box h5{font-weight:400;font-size:20px}
@@ -650,13 +655,13 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
       <input name="phone" placeholder="Phone (01…)" required pattern="0?1[0-9]{9}" inputmode="tel" autocomplete="tel">
       <input name="city" placeholder="City / governorate" required>
       <input name="address" placeholder="Street, building, apartment" required autocomplete="street-address">
-      <fieldset class="pay-opts" id="payOpts"><legend class="mono">Payment</legend></fieldset>
     </form>
+    <div class="pay-opts" id="payOpts" role="radiogroup" aria-label="Payment method"></div>
     <div class="row"><span>Subtotal</span><span id="subtotal">EGP 0</span></div>
     <div class="row" style="color:var(--black-600)"><span>Delivery</span><span id="shipFee">EGP 0</span></div>
     <div class="row total-row"><span>Total</span><span id="grandTotal">EGP 0</span></div>
     <button class="btn" id="checkout">Send order <span>→</span></button>
-    <small id="payNote">Cash on delivery · confirmation by message</small>
+    <small id="payNote">Confirmation by message</small>
   </footer>
 </aside>
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Product" hidden>
@@ -700,7 +705,7 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
 </div>
 <div class="toast mono" id="toast"></div>
 
-<script src="assets/store.js?v=11"></script>
+<script src="assets/store.js?v=13"></script>
 <script>
 /* ===== Data comes from the shared store (edited in admin.html) ===== */
 const Store = window.VelorStore;
@@ -843,6 +848,7 @@ function addToBag(id, size){
 }
 const subtotal = () => bag.reduce((a,b)=>a+b.qty*Store.price(product(b.id)),0);
 function renderBag(){
+  if($('payOpts').firstChild) $('payOpts').hidden = !bag.length;
   $('bagCount').textContent = bag.reduce((a,b)=>a+b.qty,0);
   const ship = +SETTINGS.shipping || 0;
   $('shipFee').textContent = fmt(ship);
@@ -864,13 +870,22 @@ $('bagBtn').onclick = () => openBag(true); $('closeBag').onclick = () => openBag
 addEventListener('keydown', ev => ev.key==='Escape' && openBag(false));
 
 /* ===== Payment methods (set in admin Settings) ===== */
+const PAY_ICON = {
+  cod:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9v.01M18 15v.01"/></svg>',
+  instapay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
+  bank:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9 12 4l9 5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>'};
 function renderPayOpts(){
   const ms = Store.payMethods(SETTINGS), box = $('payOpts'), cur = box.querySelector('input:checked')?.value;
   const pick = ms.some(m => m.id === cur) ? cur : ms[0].id;
-  box.innerHTML = '<legend class="mono">Payment</legend>' + ms.map(m => `<label class="pay-opt"><input type="radio" name="pay" value="${m.id}" ${m.id===pick?'checked':''}><b>${e(m.label)}</b><span>${e(m.sub)}</span></label>`).join('');
-  box.hidden = ms.length < 2;   // only one way to pay → no need to choose
-  $('payNote').textContent = ms.length > 1 ? 'Choose how to pay · confirmation by message' : (ms[0].id === 'cod' ? 'Cash on delivery · confirmation by message' : ms[0].label + ' · confirmation by message');
+  box.innerHTML = `<div class="pay-head"><span class="mono">Pay with</span></div>
+    <div class="pay-tiles">${ms.map(m => `<label class="pay-opt"><input type="radio" name="pay" form="checkoutForm" value="${m.id}" ${m.id===pick?'checked':''}>${PAY_ICON[m.id]||''}<b>${e(m.short)}</b></label>`).join('')}</div>
+    <div class="pay-sub" id="paySub"></div>`;
+  box.hidden = !bag.length;
+  paySub();
 }
+function paySub(){ const m = Store.payMethods(SETTINGS).find(x => x.id === $('payOpts').querySelector('input:checked')?.value); if(m) $('paySub').textContent = m.label + ' — ' + m.sub.charAt(0).toLowerCase() + m.sub.slice(1); }
+$('payOpts').addEventListener('change', paySub);
 function payDetails(method, order){
   const st = SETTINGS, rows = [];
   const row = (label, val) => `<div class="pay-row"><div><small>${label}</small><code>${e(val)}</code></div><button class="copy" data-copy="${e(val)}">Copy</button></div>`;
@@ -879,6 +894,8 @@ function payDetails(method, order){
   if(method === 'wallet') rows.push(row((st.payWalletName || 'Wallet') + ' number', st.payWallet));
   if(method === 'bank'){ if(st.payBankName) rows.push(row('Bank', st.payBankName)); if(st.payBankHolder) rows.push(row('Account name', st.payBankHolder)); rows.push(row('IBAN / account', st.payIban)); }
   rows.push(row('Write this in the transfer note', order.id));
+  const ready = (Store.payMethods(st).find(m => m.id === method) || {}).ready;
+  if(!ready) return `<h5>Pay ${fmt(Store.total(order))} by ${e(Store.payLabel(order))}</h5><p>Send us your order and we'll reply right away with the ${e(Store.payLabel(order))} details. Write <b>${e(order.id)}</b> in the transfer note.</p>`;
   const link = method === 'instapay' && st.payInstapayLink ? `<a class="btn ghost" href="${e(st.payInstapayLink)}" target="_blank" rel="noopener">Open InstaPay ↗</a>` : '';
   return `<h5>Pay ${fmt(Store.total(order))} by ${e(Store.payLabel(order))}</h5><p>Transfer the amount, then send us the screenshot with your order number. We ship once the payment arrives.</p>${rows.join('')}${link}`;
 }
@@ -939,13 +956,13 @@ $('checkout').onclick = async () => {
   refreshData(); renderBag(); renderGrid(); renderLive();
   // confirmation screen
   $('doneId').textContent = order.id; $('doneTotal').textContent = fmt(Store.total(order));
-  const prepaid = method !== 'cod';
+  const prepaid = method !== 'cod', ready = !!(Store.payMethods(SETTINGS).find(m => m.id === method) || {}).ready;
   $('doneTotalLabel').textContent = prepaid ? 'Total to transfer' : 'Total due on delivery';
   $('payBox').hidden = !prepaid; $('payBox').innerHTML = prepaid ? payDetails(method, order) : '';
   $('doneSend').href = sendLinks();
-  $('doneSend').innerHTML = (prepaid ? (WHATSAPP ? 'Send order + screenshot on WhatsApp' : 'Send order + screenshot in DM') : (WHATSAPP ? 'Send on WhatsApp' : 'Send in Instagram DM')) + ' <span>↗</span>';
+  $('doneSend').innerHTML = (prepaid && ready ? (WHATSAPP ? 'Send order + screenshot on WhatsApp' : 'Send order + screenshot in DM') : (WHATSAPP ? 'Send on WhatsApp' : 'Send in Instagram DM')) + ' <span>↗</span>';
   $('doneNote').textContent = prepaid
-    ? 'Your order is saved. Pay using the details below, then send us your order and the payment screenshot.'
+    ? (ready ? 'Your order is saved. Pay using the details below, then send us your order and the payment screenshot.' : 'Your order is saved. Send it to us and we reply with the payment details.')
     : (WHATSAPP ? 'Press the button to send your order to us on WhatsApp. We confirm it there.' : 'Your order is copied. Open our Instagram DMs and paste it, and we confirm it there.');
   $('items').hidden = true; $('bagFoot').hidden = true; $('doneView').hidden = false;
   if(!WHATSAPP){ try { await navigator.clipboard.writeText(lastMsg); } catch(err){} }
