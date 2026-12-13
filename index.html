@@ -304,7 +304,7 @@ body.bag-open .drawer{transform:none}
 .drawer footer small{color:var(--black-600);font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-align:center}
 
 /* ===== Product viewer (open + zoom) ===== */
-.card .stage{cursor:zoom-in}
+.card .stage{cursor:pointer}
 .zoom-hint{position:absolute;z-index:3;right:14px;bottom:14px;display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:rgba(14,13,16,.7);backdrop-filter:blur(6px);border:1px solid rgba(230,223,213,.14);color:var(--linen);opacity:.85;transition:opacity .3s,border-color .3s}
 .zoom-hint svg{width:13px;height:13px}
 .card:hover .zoom-hint{opacity:1;border-color:var(--glow)}
@@ -312,28 +312,15 @@ body.pv-open{overflow:hidden}
 .pv{position:fixed;inset:0;z-index:120;display:grid;grid-template-columns:1fr 380px;background:rgba(8,8,10,.94);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
 .pv.open{opacity:1;visibility:visible}
 .pv:not(.open){pointer-events:none}
-.pv-main{position:relative;min-width:0;min-height:0;display:grid;grid-template-rows:1fr auto}
-.pv-stage{position:relative;overflow:hidden;touch-action:none;cursor:zoom-in;user-select:none;-webkit-user-select:none}
-.pv-stage.zoomed{cursor:grab}
-.pv-stage.dragging{cursor:grabbing}
-.pv-canvas{position:absolute;inset:0;display:grid;place-items:center;transform-origin:50% 50%;will-change:transform}
-.pv-canvas img,.pv-canvas svg{max-width:100%;max-height:100%;width:auto;height:auto;display:block;pointer-events:none;-webkit-user-drag:none}
-.pv-canvas svg{width:min(80vh,90%);height:auto}
-.pv-canvas.anim{transition:transform .3s cubic-bezier(.2,.7,.2,1)}
-.pv-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 20px;border-top:1px solid rgba(230,223,213,.08)}
-.pv-thumbs{display:flex;gap:8px}
-.pv-thumbs button{width:58px;height:58px;border-radius:10px;overflow:hidden;border:1px solid rgba(230,223,213,.14);background:#0b0a0d;opacity:.6;transition:.25s;padding:0}
+.pv-main{position:relative;min-width:0;min-height:0}
+.pv-gallery{height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;display:grid;gap:10px;padding:10px;scrollbar-width:thin;scrollbar-color:rgba(230,223,213,.2) transparent}
+.pv-gallery figure{scroll-snap-align:start;margin:0;position:relative;border-radius:14px;overflow:hidden;background:#0b0a0d}
+.pv-gallery img,.pv-gallery svg{display:block;width:100%;height:auto}
+.pv-gallery figcaption{position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:999px;background:rgba(14,13,16,.7);backdrop-filter:blur(6px);font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--linen)}
+.pv-thumbs{position:absolute;left:22px;bottom:22px;display:flex;gap:8px;z-index:2}
+.pv-thumbs button{width:52px;height:52px;border-radius:10px;overflow:hidden;border:1px solid rgba(230,223,213,.2);background:#0b0a0d;opacity:.7;transition:.25s;padding:0;box-shadow:0 8px 20px rgba(0,0,0,.5)}
 .pv-thumbs button img,.pv-thumbs button svg{width:100%;height:100%;object-fit:cover;display:block}
 .pv-thumbs button[aria-current=true]{opacity:1;border-color:var(--glow);box-shadow:0 0 14px var(--glow-dim)}
-.pv-zoom{display:flex;align-items:center;gap:6px}
-.pv-zoom button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(230,223,213,.18);font-family:var(--mono);font-size:16px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 55%)}
-.pv-zoom button:hover{border-color:var(--glow);color:var(--glow)}
-.pv-zoom output{min-width:54px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--linen-300)}
-.pv-tip{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);pointer-events:none;white-space:nowrap;padding:7px 12px;border-radius:999px;background:rgba(14,13,16,.75);color:var(--linen-300);transition:opacity .5s}
-.pv-stage.zoomed .pv-tip{opacity:0}
-.pv-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:46px;height:46px;border-radius:50%;border:1px solid rgba(230,223,213,.18);background:rgba(14,13,16,.6);backdrop-filter:blur(6px);font-size:18px;color:var(--linen)}
-.pv-nav:hover{border-color:var(--glow);color:var(--glow)}
-.pv-nav.prev{left:16px}.pv-nav.next{right:16px}
 .pv-info{border-left:1px solid rgba(230,223,213,.08);background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 30%),#141317;padding:28px 26px;display:grid;align-content:start;gap:18px;overflow:auto}
 .pv-info h3{font-weight:300;font-size:40px;line-height:1;background:linear-gradient(180deg,#fff,#ece7df 36%,#8e8892 52%,#d6d0c7 70%,#fff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .pv-info p{color:var(--linen-300);font-size:17px}
@@ -346,8 +333,8 @@ body.pv-open{overflow:hidden}
   .pv-info{border-left:0;border-top:1px solid rgba(230,223,213,.08);padding:16px 18px 20px;gap:12px;max-height:42vh}
   .pv-info h3{font-size:28px}
   .pv-info p{display:none}
-  .pv-nav{display:none}
-  .pv-thumbs button{width:46px;height:46px}
+  .pv-gallery{padding:8px}
+  .pv-thumbs{display:none}
 }
 .toast{position:fixed;left:50%;bottom:30px;z-index:95;transform:translate(-50%,calc(100% + 40px));background:var(--linen);color:var(--black);padding:14px 22px;border-radius:999px;transition:transform .5s cubic-bezier(.7,0,.2,1)}
 .toast.show{transform:translate(-50%,0)}
@@ -587,16 +574,8 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
 </aside>
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Product view" hidden>
   <div class="pv-main">
-    <div class="pv-stage" id="pvStage">
-      <div class="pv-canvas" id="pvCanvas"></div>
-      <button class="pv-nav prev" id="pvPrev" aria-label="Previous photo">‹</button>
-      <button class="pv-nav next" id="pvNext" aria-label="Next photo">›</button>
-      <span class="pv-tip mono" id="pvTip">Scroll or pinch to zoom · drag to move</span>
-    </div>
-    <div class="pv-bar">
-      <div class="pv-thumbs" id="pvThumbs"></div>
-      <div class="pv-zoom"><button id="pvOut" aria-label="Zoom out">−</button><output id="pvLevel">100%</output><button id="pvIn" aria-label="Zoom in">+</button></div>
-    </div>
+    <div class="pv-gallery" id="pvGallery"></div>
+    <div class="pv-thumbs" id="pvThumbs"></div>
   </div>
   <aside class="pv-info" id="pvInfo"></aside>
   <button class="pv-close" id="pvClose" aria-label="Close">✕</button>
@@ -690,7 +669,7 @@ function cardHTML(p, i, keep){
   const t = totalStock(p);
   return `<article class="card rv in ${Store.hasPhoto(p)?'photo':''} ${canFlip(p)?'':'noflip'}" data-id="${e(p.id)}" style="transition-delay:${i*90}ms">
     <div class="stage">
-      ${Store.onSale(p)?`<span class="sale-badge mono">−${Store.salePercent(p)}%</span>`:''}${p.tag?`<span class="tag mono">${e(p.tag)}</span>`:''}${canFlip(p)?'<span class="side mono">Hover · back</span>':''}<span class="zoom-hint mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg>View</span>
+      ${Store.onSale(p)?`<span class="sale-badge mono">−${Store.salePercent(p)}%</span>`:''}${p.tag?`<span class="tag mono">${e(p.tag)}</span>`:''}${canFlip(p)?'<span class="side mono">Hover · back</span>':''}<span class="zoom-hint mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>View</span>
       <div class="flip"><div class="face front">${Store.visual(p,'front')}</div>${canFlip(p)?`<div class="face back">${Store.visual(p,'back')}</div>`:''}</div>
     </div>
     <div class="info">
@@ -823,21 +802,21 @@ addEventListener('storage', ev => {
 
 reconcileBag(); renderGrid(true); renderBag(); renderLive();
 
-/* ===== Product viewer: open a product, scroll / pinch / double-tap to zoom, drag to pan ===== */
-const PV = {el:$('pv'), stage:$('pvStage'), canvas:$('pvCanvas'), p:null, views:[], i:0, s:1, x:0, y:0, MIN:1, MAX:5};
+/* ===== Product viewer: open a product, scroll through its photos ===== */
+const PV = {el:$('pv'), gallery:$('pvGallery'), p:null};
 function pvViews(p){
   const v = [];
-  if(Store.photo(p,'front')) v.push({label:'Front', html:Store.visual(p,'front')});
+  if(Store.photo(p,'front')) v.push({label:'Front', html:`<img src="${Store.photo(p,'front')}" alt="${e(p.name)} — front">`});
   if(Store.photo(p,'back')) v.push({label:'Back', html:`<img src="${Store.photo(p,'back')}" alt="${e(p.name)} — back">`});
   if(!v.length){ v.push({label:'Front', html:Store.garment(p,'front')}); v.push({label:'Back', html:Store.garment(p,'back')}); }
   return v;
 }
 function openViewer(id, size){
   const p = product(id); if(!p) return;
-  PV.p = p; PV.views = pvViews(p); PV.i = 0;
-  $('pvThumbs').innerHTML = PV.views.length > 1 ? PV.views.map((v,i)=>`<button data-i="${i}" aria-label="${v.label}">${v.html}</button>`).join('') : '';
-  $('pvPrev').hidden = $('pvNext').hidden = PV.views.length < 2;
-  pvInfo(size); pvShow(0);
+  PV.p = p; const views = pvViews(p);
+  PV.gallery.innerHTML = views.map((v,i)=>`<figure id="pvImg${i}">${v.html}<figcaption>${v.label}</figcaption></figure>`).join('');
+  $('pvThumbs').innerHTML = views.length > 1 ? views.map((v,i)=>`<button data-i="${i}" aria-label="${v.label}" aria-current="${i===0}">${v.html}</button>`).join('') : '';
+  PV.gallery.scrollTop = 0; pvInfo(size);
   PV.el.hidden = false; requestAnimationFrame(() => PV.el.classList.add('open'));
   document.body.classList.add('pv-open'); $('pvClose').focus();
 }
@@ -855,77 +834,15 @@ $('pvInfo').addEventListener('click', ev => {
   if(ev.target.closest('.add')){ const size = $('pvInfo').querySelector('.sizes [aria-pressed=true]')?.textContent; if(size){ addToBag(PV.p.id, size); pvInfo(size); } return; }
   if(ev.target.closest('#pvSizeLink')) closeViewer();
 });
-function pvShow(i){
-  PV.i = (i + PV.views.length) % PV.views.length;
-  PV.canvas.innerHTML = PV.views[PV.i].html;
-  $('pvThumbs').querySelectorAll('button').forEach((b,k) => b.setAttribute('aria-current', k===PV.i));
-  pvSet(1, 0, 0, false);
-}
-function pvClamp(){
-  const r = PV.stage.getBoundingClientRect(), mx = (PV.s-1)*r.width/2, my = (PV.s-1)*r.height/2;
-  PV.x = Math.max(-mx, Math.min(mx, PV.x)); PV.y = Math.max(-my, Math.min(my, PV.y));
-}
-function pvSet(s, x, y, anim){
-  PV.s = Math.max(PV.MIN, Math.min(PV.MAX, s)); PV.x = x; PV.y = y;
-  if(PV.s === 1){ PV.x = 0; PV.y = 0; }
-  pvClamp();
-  PV.canvas.classList.toggle('anim', !!anim);
-  PV.canvas.style.transform = `translate(${PV.x}px,${PV.y}px) scale(${PV.s})`;
-  PV.stage.classList.toggle('zoomed', PV.s > 1.01);
-  $('pvLevel').textContent = Math.round(PV.s*100) + '%';
-}
-/* zoom keeping the point under (cx,cy) still */
-function pvZoomAt(ns, cx, cy, anim){
-  const r = PV.stage.getBoundingClientRect();
-  ns = Math.max(PV.MIN, Math.min(PV.MAX, ns));
-  const px = cx - r.left - r.width/2, py = cy - r.top - r.height/2, k = ns / PV.s;
-  pvSet(ns, px - (px - PV.x)*k, py - (py - PV.y)*k, anim);
-}
-const pvCenter = () => { const r = PV.stage.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; };
-PV.stage.addEventListener('wheel', ev => { ev.preventDefault(); pvZoomAt(PV.s * Math.exp(-ev.deltaY * 0.0018), ev.clientX, ev.clientY, false); }, {passive:false});
-PV.stage.addEventListener('dblclick', ev => { if(ev.target.closest('.pv-nav')) return; PV.s > 1.01 ? pvSet(1,0,0,true) : pvZoomAt(2.5, ev.clientX, ev.clientY, true); });
-/* drag to pan + two-finger pinch */
-const ptrs = new Map(); let pinch = null, drag = null, lastTap = 0;
-PV.stage.addEventListener('pointerdown', ev => {
-  if(ev.target.closest('.pv-nav')) return;
-  PV.stage.setPointerCapture(ev.pointerId); ptrs.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
-  if(ptrs.size === 2){ const [a,b] = [...ptrs.values()]; pinch = {d:Math.hypot(a.x-b.x, a.y-b.y), s:PV.s}; drag = null; }
-  else { drag = {x:ev.clientX, y:ev.clientY, ox:PV.x, oy:PV.y, moved:false}; PV.stage.classList.add('dragging'); }
-});
-PV.stage.addEventListener('pointermove', ev => {
-  if(!ptrs.has(ev.pointerId)) return; ptrs.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
-  if(pinch && ptrs.size === 2){ const [a,b] = [...ptrs.values()]; pvZoomAt(pinch.s * Math.hypot(a.x-b.x, a.y-b.y) / pinch.d, (a.x+b.x)/2, (a.y+b.y)/2, false); return; }
-  if(drag){ const dx = ev.clientX-drag.x, dy = ev.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy) > 4) drag.moved = true;
-    if(PV.s > 1.01) pvSet(PV.s, drag.ox+dx, drag.oy+dy, false); }
-});
-const pvUp = ev => {
-  if(!ptrs.has(ev.pointerId)) return; ptrs.delete(ev.pointerId);
-  if(ptrs.size < 2) pinch = null;
-  if(drag && ptrs.size === 0){
-    const dx = ev.clientX - drag.x;
-    if(!drag.moved && ev.pointerType !== 'mouse'){ // double-tap to zoom on touch
-      const now = Date.now(); if(now - lastTap < 300){ PV.s > 1.01 ? pvSet(1,0,0,true) : pvZoomAt(2.5, ev.clientX, ev.clientY, true); lastTap = 0; } else lastTap = now;
-    } else if(drag.moved && PV.s <= 1.01 && Math.abs(dx) > 60 && PV.views.length > 1) pvShow(PV.i + (dx < 0 ? 1 : -1)); // swipe between photos
-    drag = null; PV.stage.classList.remove('dragging');
-  }
-};
-PV.stage.addEventListener('pointerup', pvUp); PV.stage.addEventListener('pointercancel', pvUp);
-$('pvIn').onclick = () => { const [cx,cy] = pvCenter(); pvZoomAt(PV.s*1.5, cx, cy, true); };
-$('pvOut').onclick = () => { const [cx,cy] = pvCenter(); pvZoomAt(PV.s/1.5, cx, cy, true); };
-$('pvPrev').onclick = () => pvShow(PV.i-1); $('pvNext').onclick = () => pvShow(PV.i+1);
-$('pvThumbs').onclick = ev => { const b = ev.target.closest('button'); if(b) pvShow(+b.dataset.i); };
-function closeViewer(){ PV.el.classList.remove('open'); document.body.classList.remove('pv-open'); setTimeout(() => { PV.el.hidden = true; PV.canvas.innerHTML = ''; }, 350); }
+$('pvThumbs').onclick = ev => { const b = ev.target.closest('button'); if(b) $('pvImg'+b.dataset.i).scrollIntoView({behavior:'smooth', block:'start'}); };
+PV.gallery.addEventListener('scroll', () => { // highlight the photo in view
+  const figs = [...PV.gallery.children], top = PV.gallery.scrollTop + PV.gallery.clientHeight/3;
+  let cur = 0; figs.forEach((f,i) => { if(f.offsetTop <= top) cur = i; });
+  $('pvThumbs').querySelectorAll('button').forEach((b,i) => b.setAttribute('aria-current', i===cur));
+}, {passive:true});
+function closeViewer(){ PV.el.classList.remove('open'); document.body.classList.remove('pv-open'); setTimeout(() => { PV.el.hidden = true; PV.gallery.innerHTML = ''; }, 350); }
 $('pvClose').onclick = closeViewer;
-addEventListener('keydown', ev => {
-  if(PV.el.hidden) return;
-  if(ev.key === 'Escape') closeViewer();
-  if(ev.key === 'ArrowRight') pvShow(PV.i+1);
-  if(ev.key === 'ArrowLeft') pvShow(PV.i-1);
-  if(ev.key === '+' || ev.key === '=') $('pvIn').click();
-  if(ev.key === '-') $('pvOut').click();
-  if(ev.key === '0') pvSet(1,0,0,true);
-});
-addEventListener('resize', () => !PV.el.hidden && pvSet(PV.s, PV.x, PV.y, false));
+addEventListener('keydown', ev => { if(!PV.el.hidden && ev.key === 'Escape') closeViewer(); });
 
 /* ===== Manifesto words ===== */
 const mf = $('mfText'), glowWords = ['dark.','reveals.','VELOR','conceals,'];
