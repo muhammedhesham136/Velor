@@ -289,7 +289,7 @@ body.bag-open .drawer{transform:none}
 .card.noflip:hover .flip{transform:none}
 .card.noflip:hover .face img{transform:scale(1.05)}
 .item .thumb img{width:100%;height:100%;object-fit:cover;border-radius:3px}
-.done{flex:1;display:grid;align-content:center;justify-items:center;gap:14px;padding:30px;text-align:center}
+.done{flex:1;overflow:auto;display:grid;align-content:center;justify-items:center;gap:14px;padding:30px;text-align:center}
 .done[hidden],.items[hidden],#bagFoot[hidden]{display:none}
 .done-mark{width:72px;height:72px;color:var(--glow);filter:drop-shadow(0 0 14px var(--glow-soft))}
 .done h4{font-weight:300;font-size:44px;line-height:1;background:linear-gradient(180deg,#fff,#ece7df 38%,#8e8892 52%,#d6d0c7 70%,#fff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -298,6 +298,25 @@ body.bag-open .drawer{transform:none}
 .total-row{padding-top:10px;border-top:1px solid rgba(230,223,213,.08);font-size:15px!important;color:var(--linen)}
 .qty button:disabled{opacity:.3;cursor:not-allowed}
 .co-form{display:none;gap:8px}
+.pay-opts{border:0;display:grid;gap:8px;margin-top:6px}
+.pay-opts legend{color:var(--black-600);margin-bottom:8px}
+.pay-opt{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:12px 14px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(230,223,213,.14);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01));transition:border-color .25s,box-shadow .25s}
+.pay-opt input{grid-row:span 2;appearance:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--linen-300);margin:0;transition:.2s}
+.pay-opt input:checked{border-color:var(--glow);background:radial-gradient(circle,var(--glow) 0 4px,transparent 5px);box-shadow:0 0 10px var(--glow-soft)}
+.pay-opt b{font-weight:400;font-size:16px}
+.pay-opt span{color:var(--black-600);font-size:13px}
+.pay-opt:has(input:checked){border-color:rgba(111,242,232,.5);box-shadow:inset 0 0 14px var(--glow-dim)}
+.pay-box{width:100%;display:grid;gap:10px;padding:16px;border-radius:14px;text-align:left;border:1px solid rgba(111,242,232,.35);background:linear-gradient(180deg,rgba(111,242,232,.07),rgba(111,242,232,.02))}
+.pay-box[hidden]{display:none}
+.pay-box h5{font-weight:400;font-size:20px}
+.pay-box p{font-size:15px!important;max-width:none!important;color:var(--linen-300)}
+.pay-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid rgba(230,223,213,.08)}
+.pay-row div{display:grid;gap:2px;min-width:0}
+.pay-row small{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--black-600)}
+.pay-row code{font-family:var(--mono);font-size:13px;color:var(--linen);overflow-wrap:anywhere}
+.copy{flex:none;padding:7px 12px;border-radius:999px;border:1px solid rgba(230,223,213,.2);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--linen);transition:.2s}
+.copy:hover,.copy.done{border-color:var(--glow);color:var(--glow)}
 .co-form.open{display:grid}
 .co-form input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(230,223,213,.14);background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.03));color:var(--linen);font:inherit;font-size:16px;outline:none;transition:border-color .3s,box-shadow .3s}
 .co-form input:focus{border-color:var(--glow);box-shadow:0 0 0 3px var(--glow-dim)}
@@ -595,7 +614,8 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
     <span class="mono" style="color:var(--glow)">Order placed</span>
     <h4 id="doneId">VL-0000</h4>
     <p id="doneNote"></p>
-    <div class="mono" style="color:var(--black-600)">Total due on delivery: <span id="doneTotal" style="color:var(--linen)"></span></div>
+    <div class="mono" style="color:var(--black-600)"><span id="doneTotalLabel">Total due on delivery</span>: <span id="doneTotal" style="color:var(--linen)"></span></div>
+    <div class="pay-box" id="payBox" hidden></div>
     <a class="btn" id="doneSend" target="_blank" rel="noopener" href="#">Send <span>↗</span></a>
     <button class="btn ghost" id="doneClose">Keep browsing</button>
   </div>
@@ -605,12 +625,13 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
       <input name="phone" placeholder="Phone (01…)" required pattern="0?1[0-9]{9}" inputmode="tel" autocomplete="tel">
       <input name="city" placeholder="City / governorate" required>
       <input name="address" placeholder="Street, building, apartment" required autocomplete="street-address">
+      <fieldset class="pay-opts" id="payOpts"><legend class="mono">Payment</legend></fieldset>
     </form>
     <div class="row"><span>Subtotal</span><span id="subtotal">EGP 0</span></div>
     <div class="row" style="color:var(--black-600)"><span>Delivery</span><span id="shipFee">EGP 0</span></div>
     <div class="row total-row"><span>Total</span><span id="grandTotal">EGP 0</span></div>
     <button class="btn" id="checkout">Send order <span>→</span></button>
-    <small>Cash on delivery · confirmation by message</small>
+    <small id="payNote">Cash on delivery · confirmation by message</small>
   </footer>
 </aside>
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Product" hidden>
@@ -636,7 +657,7 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
 </div>
 <div class="toast mono" id="toast"></div>
 
-<script src="assets/store.js"></script>
+<script src="assets/store.js?v=10"></script>
 <script>
 /* ===== Data comes from the shared store (edited in admin.html) ===== */
 const Store = window.VelorStore;
@@ -799,6 +820,30 @@ const openBag = v => { document.body.classList.toggle('bag-open', v); if(v) show
 $('bagBtn').onclick = () => openBag(true); $('closeBag').onclick = () => openBag(false); $('scrim').onclick = () => openBag(false);
 addEventListener('keydown', ev => ev.key==='Escape' && openBag(false));
 
+/* ===== Payment methods (set in admin Settings) ===== */
+function renderPayOpts(){
+  const ms = Store.payMethods(SETTINGS), box = $('payOpts'), cur = box.querySelector('input:checked')?.value;
+  const pick = ms.some(m => m.id === cur) ? cur : ms[0].id;
+  box.innerHTML = '<legend class="mono">Payment</legend>' + ms.map(m => `<label class="pay-opt"><input type="radio" name="pay" value="${m.id}" ${m.id===pick?'checked':''}><b>${e(m.label)}</b><span>${e(m.sub)}</span></label>`).join('');
+  box.hidden = ms.length < 2;   // only one way to pay → no need to choose
+  $('payNote').textContent = ms.length > 1 ? 'Choose how to pay · confirmation by message' : (ms[0].id === 'cod' ? 'Cash on delivery · confirmation by message' : ms[0].label + ' · confirmation by message');
+}
+function payDetails(method, order){
+  const st = SETTINGS, rows = [];
+  const row = (label, val) => `<div class="pay-row"><div><small>${label}</small><code>${e(val)}</code></div><button class="copy" data-copy="${e(val)}">Copy</button></div>`;
+  rows.push(row('Amount', String(Store.total(order))));
+  if(method === 'instapay'){ if(st.payInstapay) rows.push(row('InstaPay address', st.payInstapay)); }
+  if(method === 'wallet') rows.push(row((st.payWalletName || 'Wallet') + ' number', st.payWallet));
+  if(method === 'bank'){ if(st.payBankName) rows.push(row('Bank', st.payBankName)); if(st.payBankHolder) rows.push(row('Account name', st.payBankHolder)); rows.push(row('IBAN / account', st.payIban)); }
+  rows.push(row('Write this in the transfer note', order.id));
+  const link = method === 'instapay' && st.payInstapayLink ? `<a class="btn ghost" href="${e(st.payInstapayLink)}" target="_blank" rel="noopener">Open InstaPay ↗</a>` : '';
+  return `<h5>Pay ${fmt(Store.total(order))} by ${e(Store.payLabel(order))}</h5><p>Transfer the amount, then send us the screenshot with your order number. We ship once the payment arrives.</p>${rows.join('')}${link}`;
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.copy'); if(!b) return;
+  navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = 'Copied'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1500); }).catch(() => toast(b.dataset.copy));
+});
+
 /* ===== Checkout ===== */
 function showCheckout(){ $('doneView').hidden = true; $('items').hidden = false; $('bagFoot').hidden = false; }
 let lastMsg = '';
@@ -812,15 +857,22 @@ $('checkout').onclick = async () => {
   refreshData(); if(reconcileBag()){ renderBag(); renderGrid(); toast('Stock changed — please check your bag'); return; }
   const d = Object.fromEntries(new FormData(f));
   const items = bag.map(b => { const p = product(b.id); return {id:p.id, name:p.name, size:b.size, qty:b.qty, price:Store.price(p), ...(Store.onSale(p)?{was:+p.price}:{})}; });
-  const order = Store.addOrder({name:d.name.trim(), phone:d.phone.trim(), city:d.city.trim(), address:d.address.trim(), items, shipping:+SETTINGS.shipping||0, note:''});
+  const method = d.pay || Store.payMethods(SETTINGS)[0].id;
+  const order = Store.addOrder({name:d.name.trim(), phone:d.phone.trim(), city:d.city.trim(), address:d.address.trim(), items, shipping:+SETTINGS.shipping||0, note:'', payment:{method}});
   const lines = items.map(i => `• ${i.name} — size ${i.size} × ${i.qty} = ${fmt(i.price*i.qty)}${i.was?` (sale, was ${fmt(i.was)} each)`:''}`);
-  lastMsg = `Hi VELOR, order ${order.id}:\n${lines.join('\n')}\nDelivery: ${fmt(order.shipping)}\nTotal: ${fmt(Store.total(order))}\n\nName: ${order.name}\nPhone: ${order.phone}\nAddress: ${order.address}, ${order.city}`;
+  lastMsg = `Hi VELOR, order ${order.id}:\n${lines.join('\n')}\nDelivery: ${fmt(order.shipping)}\nTotal: ${fmt(Store.total(order))}\nPayment: ${Store.payLabel(order)}${method !== 'cod' ? ' (screenshot attached)' : ''}\n\nName: ${order.name}\nPhone: ${order.phone}\nAddress: ${order.address}, ${order.city}`;
   bag = []; save(); f.reset(); f.classList.remove('open'); $('checkout').innerHTML = 'Send order <span>→</span>';
   refreshData(); renderBag(); renderGrid(); renderLive();
   // confirmation screen
   $('doneId').textContent = order.id; $('doneTotal').textContent = fmt(Store.total(order));
-  $('doneSend').href = sendLinks(); $('doneSend').innerHTML = (WHATSAPP ? 'Send on WhatsApp' : 'Send in Instagram DM') + ' <span>↗</span>';
-  $('doneNote').textContent = WHATSAPP ? 'Press the button to send your order to us on WhatsApp. We confirm it there.' : 'Your order is copied. Open our Instagram DMs and paste it, and we confirm it there.';
+  const prepaid = method !== 'cod';
+  $('doneTotalLabel').textContent = prepaid ? 'Total to transfer' : 'Total due on delivery';
+  $('payBox').hidden = !prepaid; $('payBox').innerHTML = prepaid ? payDetails(method, order) : '';
+  $('doneSend').href = sendLinks();
+  $('doneSend').innerHTML = (prepaid ? (WHATSAPP ? 'Send order + screenshot on WhatsApp' : 'Send order + screenshot in DM') : (WHATSAPP ? 'Send on WhatsApp' : 'Send in Instagram DM')) + ' <span>↗</span>';
+  $('doneNote').textContent = prepaid
+    ? 'Your order is saved. Pay using the details below, then send us your order and the payment screenshot.'
+    : (WHATSAPP ? 'Press the button to send your order to us on WhatsApp. We confirm it there.' : 'Your order is copied. Open our Instagram DMs and paste it, and we confirm it there.');
   $('items').hidden = true; $('bagFoot').hidden = true; $('doneView').hidden = false;
   if(!WHATSAPP){ try { await navigator.clipboard.writeText(lastMsg); } catch(err){} }
 };
@@ -851,10 +903,10 @@ function refreshData(){
 }
 addEventListener('storage', ev => {
   if(!ev.key || !ev.key.startsWith('velor.')) return;
-  refreshData(); reconcileBag(); renderGrid(); renderBag(); renderLive();
+  refreshData(); reconcileBag(); renderGrid(); renderBag(); renderLive(); renderPayOpts();
 });
 
-reconcileBag(); renderGrid(true); renderBag(); renderLive();
+reconcileBag(); renderGrid(true); renderBag(); renderLive(); renderPayOpts();
 
 /* ===== Product card: open a product, swipe / scroll between its photos ===== */
 const PV = {el:$('pv'), slider:$('pvSlider'), p:null, n:0};

@@ -218,6 +218,10 @@ body.drawer-open .drawer{transform:none}
 .size-edit tbody tr{cursor:default}
 .size-edit .rm{width:30px;height:30px;border-radius:50%;border:1px solid var(--line-2);color:var(--muted)}
 .size-edit .rm:hover{background:var(--s-cancelled);color:var(--black);border-color:var(--s-cancelled)}
+.pay-cod{color:var(--muted)}
+.pay-admin{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(232,196,104,.4);background:rgba(232,196,104,.06);font-size:13px;color:var(--linen)}
+.pay-admin.paid{border-color:rgba(98,214,158,.4);background:rgba(98,214,158,.06)}
+.pay-admin b{font-weight:600}
 .toast{position:fixed;left:50%;bottom:24px;z-index:90;transform:translate(-50%,calc(100% + 40px));padding:12px 18px;border-radius:999px;background:linear-gradient(180deg,#fff,#e6dfd5);color:var(--black);font-weight:500;transition:transform .4s cubic-bezier(.7,0,.2,1)}
 .toast.show{transform:translate(-50%,0)}
 
@@ -307,7 +311,7 @@ body.drawer-open .drawer{transform:none}
           <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="inp" id="q" placeholder="Search name, phone, order #"></label>
         </div>
         <div class="tbl-wrap"><table>
-          <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>City</th><th>Items</th><th class="num">Total</th><th>Status</th></tr></thead>
+          <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>City</th><th>Items</th><th class="num">Total</th><th>Payment</th><th>Status</th></tr></thead>
           <tbody id="ordersBody"></tbody>
         </table></div>
       </div>
@@ -352,6 +356,24 @@ body.drawer-open .drawer{transform:none}
           <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="clearDemo">Remove sample orders</button><button class="btn danger" id="resetAll">Reset everything</button></div>
         </div>
       </div>
+      <form class="panel" id="payForm" style="margin-top:16px;display:grid;gap:14px">
+        <div class="ph" style="margin:0"><h3>Payment methods</h3><span class="mono">Only filled-in methods show at checkout</span></div>
+        <label class="toggle"><input type="checkbox" name="payCod"> Cash on delivery</label>
+        <div class="row2">
+          <div class="field"><label class="mono">InstaPay address</label><input class="inp" name="payInstapay" placeholder="e.g. velor@instapay"></div>
+          <div class="field"><label class="mono">InstaPay payment link (optional)</label><input class="inp" name="payInstapayLink" type="url" placeholder="https://ipn.eg/S/…"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label class="mono">Wallet</label><select class="inp" name="payWalletName"><option>Vodafone Cash</option><option>Orange Cash</option><option>Etisalat Cash</option><option>WE Pay</option></select></div>
+          <div class="field"><label class="mono">Wallet number</label><input class="inp" name="payWallet" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label class="mono">Bank (optional)</label><input class="inp" name="payBankName" placeholder="e.g. CIB"></div>
+          <div class="field"><label class="mono">Account holder name</label><input class="inp" name="payBankHolder"></div>
+        </div>
+        <div class="field"><label class="mono">IBAN or account number</label><input class="inp" name="payIban" placeholder="EG…"></div>
+        <div><button class="btn" type="submit">Save payment methods</button></div>
+      </form>
       <form class="panel" id="sizeForm" style="margin-top:16px">
         <div class="ph"><h3>Size chart</h3><span class="mono">Shown in “Size &amp; care” · cm</span></div>
         <div class="tbl-wrap" style="margin:0 -20px;padding:0 20px">
@@ -370,13 +392,14 @@ body.drawer-open .drawer{transform:none}
 <aside class="drawer" id="drawer" aria-label="Order details"><header><span class="mono" id="dTitle">Order</span><button class="btn ghost sm" id="dClose">Close ✕</button></header><div class="content" id="dContent"></div><footer id="dFoot"></footer></aside>
 <div class="toast" id="toast"></div>
 
-<script src="assets/store.js"></script>
+<script src="assets/store.js?v=10"></script>
 <script>
 const S = window.VelorStore, $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = S.fmt, DAY = 864e5;
 const STATUS_LABEL = {new:'New',confirmed:'Confirmed',shipped:'Shipped',delivered:'Delivered',cancelled:'Cancelled'};
 const pill = s => `<span class="pill st-${s}">${STATUS_LABEL[s]}</span>`;
+const payPill = o => { const p = o.payment || {status:'cod'}; return p.status === 'paid' ? '<span class="pill st-delivered">Paid</span>' : p.status === 'awaiting' ? '<span class="pill st-shipped">Awaiting payment</span>' : '<span class="pill pay-cod">Cash on delivery</span>'; };
 const dateStr = ts => new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 const timeStr = ts => new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 let tt; const toast = t => { $('toast').textContent = t; $('toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(()=>$('toast').classList.remove('show'),2200); };
@@ -510,14 +533,15 @@ function lineChart(el, data){
 let fStatus = 'all', q = '';
 const itemsText = o => o.items.map(i=>`${i.qty}× ${i.name} (${i.size})`).join(', ');
 function orderRow(o){
-  return `<tr data-id="${esc(o.id)}"><td><span class="oid">${esc(o.id)}</span>${o.demo?'<span class="demo-tag">DEMO</span>':''}</td><td>${timeStr(o.ts)}</td><td>${esc(o.name)}<div class="muted">${esc(o.phone)}</div></td><td>${esc(o.city)}</td><td><span class="muted">${esc(itemsText(o))}</span></td><td class="num">${fmt(S.total(o))}</td><td>${pill(o.status)}</td></tr>`;
+  return `<tr data-id="${esc(o.id)}"><td><span class="oid">${esc(o.id)}</span>${o.demo?'<span class="demo-tag">DEMO</span>':''}</td><td>${timeStr(o.ts)}</td><td>${esc(o.name)}<div class="muted">${esc(o.phone)}</div></td><td>${esc(o.city)}</td><td><span class="muted">${esc(itemsText(o))}</span></td><td class="num">${fmt(S.total(o))}</td><td>${payPill(o)}</td><td>${pill(o.status)}</td></tr>`;
 }
 function renderOrders(orders){
   const counts = {all:orders.length}; S.STATUSES.forEach(s=>counts[s]=orders.filter(o=>o.status===s).length);
-  $('statusTabs').innerHTML = ['all',...S.STATUSES].map(s=>`<button data-s="${s}" aria-pressed="${s===fStatus}">${s==='all'?'All':STATUS_LABEL[s]}<span>${counts[s]}</span></button>`).join('');
+  counts.unpaid = orders.filter(o=>o.payment?.status==='awaiting' && o.status!=='cancelled').length;
+  $('statusTabs').innerHTML = ['all','unpaid',...S.STATUSES].map(s=>`<button data-s="${s}" aria-pressed="${s===fStatus}">${s==='all'?'All':s==='unpaid'?'Awaiting payment':STATUS_LABEL[s]}<span>${counts[s]}</span></button>`).join('');
   const qq = q.toLowerCase();
-  const list = orders.filter(o => (fStatus==='all'||o.status===fStatus) && (!qq || [o.id,o.name,o.phone,o.city].join(' ').toLowerCase().includes(qq)));
-  $('ordersBody').innerHTML = list.map(orderRow).join('') || `<tr><td colspan="7" class="empty">No orders match</td></tr>`;
+  const list = orders.filter(o => (fStatus==='all'||(fStatus==='unpaid'?(o.payment?.status==='awaiting'&&o.status!=='cancelled'):o.status===fStatus)) && (!qq || [o.id,o.name,o.phone,o.city].join(' ').toLowerCase().includes(qq)));
+  $('ordersBody').innerHTML = list.map(orderRow).join('') || `<tr><td colspan="8" class="empty">No orders match</td></tr>`;
 }
 $('statusTabs').onclick = e => { const b = e.target.closest('button'); if(b){ fStatus = b.dataset.s; render(); } };
 $('q').oninput = e => { q = e.target.value; render(); };
@@ -531,9 +555,10 @@ function openOrder(id){
   $('dContent').innerHTML = `
     <div><h2 class="chrome">${esc(o.name)}</h2><div style="color:var(--dim)">${timeStr(o.ts)}</div></div>
     <div class="field"><label class="mono">Status</label><select class="inp" id="dStatus">${S.STATUSES.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${STATUS_LABEL[s]}</option>`).join('')}</select></div>
-    <dl class="kv"><dt>Phone</dt><dd>${esc(o.phone)}</dd><dt>City</dt><dd>${esc(o.city)}</dd><dt>Address</dt><dd>${esc(o.address)}</dd></dl>
+    <dl class="kv"><dt>Phone</dt><dd>${esc(o.phone)}</dd><dt>City</dt><dd>${esc(o.city)}</dd><dt>Address</dt><dd>${esc(o.address)}</dd><dt>Payment</dt><dd>${esc(S.payLabel(o))} ${payPill(o)}</dd></dl>
+    ${(o.payment?.method||'cod') !== 'cod' ? `<div class="pay-admin ${o.payment.status==='paid'?'paid':''}"><span>${o.payment.status==='paid' ? 'Payment received.' : `Check your ${esc(S.payLabel(o))} for <b>${fmt(S.total(o))}</b> with note <b>${esc(o.id)}</b>, and the customer's screenshot on WhatsApp.`}</span><button class="btn ${o.payment.status==='paid'?'ghost':''} sm" id="dPaid">${o.payment.status==='paid' ? 'Mark as unpaid' : 'Mark as paid ✓'}</button></div>` : ''}
     <div class="line-items">${o.items.map(i=>{ const p = prods.find(x=>x.id===i.id) || {type:'hoodie',front:[],back:[]}; return `<div class="li"><div class="th">${S.visual(p,'front')}</div><div>${esc(i.name)}<div class="muted" style="color:var(--dim);font-size:12.5px">Size ${esc(i.size)} · ${i.qty} × ${fmt(i.price)}${i.was?` <s>${fmt(i.was)}</s> <span style="color:var(--glow)">sale</span>`:''}</div></div><b>${fmt(i.qty*i.price)}</b></div>`; }).join('')}</div>
-    <div class="totals"><div><span>Subtotal</span><span>${fmt(S.total(o)-(o.shipping||0))}</span></div><div><span>Delivery</span><span>${fmt(o.shipping||0)}</span></div><div><span>Total (cash on delivery)</span><span>${fmt(S.total(o))}</span></div></div>
+    <div class="totals"><div><span>Subtotal</span><span>${fmt(S.total(o)-(o.shipping||0))}</span></div><div><span>Delivery</span><span>${fmt(o.shipping||0)}</span></div><div><span>Total (${esc(S.payLabel(o)).toLowerCase()})</span><span>${fmt(S.total(o))}</span></div></div>
     <div class="field"><label class="mono">Private note</label><textarea class="inp" id="dNote" rows="3" placeholder="e.g. called, will receive Thursday">${esc(o.note)}</textarea></div>`;
   $('dFoot').innerHTML = `<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${phoneIntl}?text=${encodeURIComponent(`Hi ${o.name}, this is VELOR about your order ${o.id}.`)}">Message on WhatsApp ↗</a><div style="display:flex;gap:8px"><button class="btn danger" id="dDel">Delete</button><button class="btn" id="dSave">Save</button></div>`;
   if(S.nextStatus(o.status)) $('dContent').insertAdjacentHTML('afterbegin', `<button class="btn" id="dNext" style="justify-self:start">Mark as ${STATUS_LABEL[S.nextStatus(o.status)].toLowerCase()} →</button>`);
@@ -541,6 +566,7 @@ function openOrder(id){
     toast(was!==now && now==='cancelled' ? `${id} cancelled — pieces back in stock` : was==='cancelled' && now!=='cancelled' ? `${id} restored — pieces taken from stock` : `${id} saved`); };
   const nx = S.nextStatus(o.status);
   if(nx) $('dNext').onclick = () => { S.setStatus(id, nx, $('dNote').value); render(); openOrder(id); toast(`${id} marked ${STATUS_LABEL[nx].toLowerCase()}`); };
+  if($('dPaid')) $('dPaid').onclick = () => { const paid = o.payment.status !== 'paid'; S.setPaid(id, paid); render(); openOrder(id); toast(`${id} ${paid ? 'marked as paid' : 'marked as unpaid'}`); };
   $('dDel').onclick = () => { if(!confirm(`Delete order ${id}? This can't be undone.`)) return; S.saveOrders(S.orders().filter(x=>x.id!==id)); closeDrawer(); render(); toast(`${id} deleted`); };
   document.body.classList.add('drawer-open');
 }
@@ -659,8 +685,20 @@ $('sizeForm').onsubmit = e => {
   const s = S.settings(); s.sizeChart = rows; S.saveSettings(s); renderSizes(); toast('Size chart saved');
 };
 
+/* ===== Payment methods ===== */
+const PAY_KEYS = ['payInstapay','payInstapayLink','payWalletName','payWallet','payBankName','payBankHolder','payIban'];
+function renderPay(){ const s = S.settings(), f = $('payForm'); f.elements.payCod.checked = s.payCod !== false; PAY_KEYS.forEach(k => f.elements[k].value = s[k] ?? ''); if(!f.elements.payWalletName.value) f.elements.payWalletName.value = 'Vodafone Cash'; }
+$('payForm').onsubmit = e => {
+  e.preventDefault(); const f = e.target; if(!f.reportValidity()) return;
+  const s = S.settings(); s.payCod = f.elements.payCod.checked; PAY_KEYS.forEach(k => s[k] = f.elements[k].value.trim()); s.payWalletName = s.payWalletName || 'Vodafone Cash';
+  s.payWallet = s.payWallet.replace(/[^\d+]/g,'');
+  if(s.payWallet && !/^(\+?20)?0?1\d{9}$/.test(s.payWallet)){ toast('Wallet number looks wrong — use e.g. 01001234567'); f.elements.payWallet.focus(); return; }
+  if(!s.payCod && !s.payInstapay && !s.payInstapayLink && !s.payWallet && !s.payIban){ toast('Keep at least one way to pay'); return; }
+  S.saveSettings(s); renderPay(); toast('Payment methods saved');
+};
+
 /* ===== Settings ===== */
-function renderSettings(){ renderSizes(); const s = S.settings(), f = $('settingsForm'); ['whatsapp','instagram','tiktok','shipping','adminPin','heroLeft','heroRight'].forEach(k => f.elements[k].value = s[k] ?? ''); }
+function renderSettings(){ renderSizes(); renderPay(); const s = S.settings(), f = $('settingsForm'); ['whatsapp','instagram','tiktok','shipping','adminPin','heroLeft','heroRight'].forEach(k => f.elements[k].value = s[k] ?? ''); }
 $('settingsForm').onsubmit = e => {
   e.preventDefault(); const f = e.target; if(!f.reportValidity()) return;
   const s = S.settings(); ['whatsapp','instagram','tiktok','adminPin','heroLeft','heroRight'].forEach(k => s[k] = f.elements[k].value.trim());

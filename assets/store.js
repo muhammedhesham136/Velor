@@ -21,7 +21,8 @@
 
   const DEFAULT_SETTINGS = {
     whatsapp:"", instagram:"ve1_or", tiktok:"ve1or.eg", shipping:70, adminPin:"1666",
-    heroLeft:"VELOR / EST. 2025", heroRight:"Drop 01 — Live"
+    heroLeft:"VELOR / EST. 2025", heroRight:"Drop 01 — Live",
+    payCod:true, payInstapay:"", payInstapayLink:"", payWalletName:"Vodafone Cash", payWallet:"", payBankName:"", payBankHolder:"", payIban:""
   };
 
   const STATUSES = ['new','confirmed','shipped','delivered','cancelled'];
@@ -44,7 +45,7 @@
       const items = [];
       for(let j=0;j<n;j++){ const p = products[Math.floor(rnd()*products.length)]; items.push({id:p.id, name:p.name, size:SIZES[Math.floor(rnd()*4)], qty:1+(rnd()<.15?1:0), price:p.price}); }
       const status = ago>9 ? (rnd()<.1?'cancelled':'delivered') : ago>4 ? (rnd()<.5?'shipped':'delivered') : ago>1 ? (rnd()<.6?'confirmed':'shipped') : 'new';
-      out.push({id:'', ts, name:names[Math.floor(rnd()*names.length)], phone:'01'+Math.floor(1e8+rnd()*9e8), city:cities[Math.floor(rnd()*cities.length)], address:'Street '+(1+Math.floor(rnd()*90))+', building '+(1+Math.floor(rnd()*30)), items, shipping:70, status, demo:true, note:''});
+      out.push({id:'', ts, name:names[Math.floor(rnd()*names.length)], phone:'01'+Math.floor(1e8+rnd()*9e8), city:cities[Math.floor(rnd()*cities.length)], address:'Street '+(1+Math.floor(rnd()*90))+', building '+(1+Math.floor(rnd()*30)), items, shipping:70, status, demo:true, note:'', payment:{method:'cod', status:'cod'}});
     }
     out.sort((a,b)=>a.ts-b.ts).forEach((o,i)=>o.id='VL-'+String(1001+i));
     return out.reverse();
@@ -95,6 +96,8 @@
       const all = this.orders();
       const max = all.reduce((m,o)=>Math.max(m, +o.id.replace(/\D/g,'')||0), 1000);
       order.id = 'VL-' + (max+1); order.ts = Date.now(); order.status = 'new';
+      const m = (order.payment && order.payment.method) || 'cod';
+      order.payment = {method:m, status: m === 'cod' ? 'cod' : 'awaiting'};
       all.unshift(order); this.saveOrders(all);
       this.adjustStock(order.items, -1);
       return order;
@@ -115,6 +118,18 @@
       this.saveOrders(all); return o;
     },
     nextStatus(s){ return {new:'confirmed', confirmed:'shipped', shipped:'delivered'}[s] || null; },
+    /* payment methods the store currently offers (from Settings) */
+    payMethods(st){
+      st = st || this.settings(); const m = [];
+      if(st.payCod !== false) m.push({id:'cod', label:'Cash on delivery', sub:'Pay the courier when it arrives'});
+      if(st.payInstapay || st.payInstapayLink) m.push({id:'instapay', label:'InstaPay', sub:'Transfer now, send us the screenshot'});
+      if(st.payWallet) m.push({id:'wallet', label:st.payWalletName || 'Mobile wallet', sub:'Transfer now, send us the screenshot'});
+      if(st.payIban) m.push({id:'bank', label:'Bank transfer', sub:'Transfer now, send us the screenshot'});
+      if(!m.length) m.push({id:'cod', label:'Cash on delivery', sub:'Pay the courier when it arrives'});
+      return m;
+    },
+    payLabel(o){ const m = (o.payment||{}).method || 'cod'; return {cod:'Cash on delivery', instapay:'InstaPay', wallet:this.settings().payWalletName || 'Wallet', bank:'Bank transfer'}[m] || m; },
+    setPaid(id, paid){ const all = this.orders(), o = all.find(x=>x.id===id); if(!o) return; o.payment = Object.assign({method:'cod'}, o.payment, {status: paid ? 'paid' : 'awaiting'}); this.saveOrders(all); },
     total(o){ return o.items.reduce((a,i)=>a+i.price*i.qty,0) + (o.shipping||0); },
     clearDemo(){ this.saveOrders(this.orders().filter(o=>!o.demo)); },
     resetAll(){ Object.values(K).forEach(k=>{ try{localStorage.removeItem(k)}catch(e){} }); },
