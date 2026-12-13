@@ -194,11 +194,6 @@ section{position:relative;padding:clamp(90px,14vw,180px) var(--gutter)}
 .detail h4{font-weight:400;font-size:26px}
 .detail p{color:var(--linen-300);font-size:16px}
 
-/* palette */
-.palette{display:grid;grid-template-columns:repeat(5,1fr);height:clamp(180px,26vw,320px);margin-top:clamp(60px,8vw,100px)}
-.palette div{position:relative;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;transition:flex .5s}
-.palette div span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
-@media(max-width:640px){.palette{grid-template-columns:1fr;height:auto}.palette div{height:64px}}
 
 /* sizing */
 .size-wrap{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(30px,5vw,80px);align-items:start}
@@ -342,10 +337,6 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
 .sizes button{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .social-card .arrow{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 55%);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 
-/* lacquered swatches */
-.palette div{overflow:hidden}
-.palette div::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.05) 38%,rgba(255,255,255,0) 50%,rgba(0,0,0,.12) 100%)}
 
 /* reveal on scroll */
 .rv{opacity:0;transform:translateY(40px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
@@ -457,13 +448,6 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
       <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M60 8 L66 30 L60 26 L54 30 Z"/><path d="M60 26 L60 94"/><path d="M60 40 Q40 36 34 22 Q46 30 60 34 Q74 30 86 22 Q80 36 60 40"/><path d="M60 70 Q42 78 36 96 Q48 84 60 82 Q72 84 84 96 Q78 78 60 70"/><path d="M60 94 L66 112 L60 108 L54 112 Z"/><path d="M52 56 L60 48 L68 56 L60 64 Z"/></svg>
       <div><h4>The Crest</h4><p>The arrow crest from the wordmark, worn small over the heart.</p></div>
     </article>
-  </div>
-  <div class="palette rv" aria-label="VELOR palette">
-    <div style="background:#0E0D10;border:1px solid rgba(230,223,213,.08)"><span>Black<br>#0E0D10</span></div>
-    <div style="background:#292538"><span>Dark navy<br>#292538</span></div>
-    <div style="background:#5A1E2A"><span>Maroon<br>#5A1E2A</span></div>
-    <div style="background:#A28A6F;color:#0E0D10"><span>Mushroom<br>#A28A6F</span></div>
-    <div style="background:#E6DFD5;color:#0E0D10"><span>Linen<br>#E6DFD5</span></div>
   </div>
 </section>
 
