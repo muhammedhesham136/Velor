@@ -570,7 +570,6 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
     <div class="reveal-line">what light conceals.</div>
   </div>
   <canvas id="ash"></canvas>
-  <div class="hud mono"><span id="heroLeft">VELOR / EST. 2025</span><span class="barcode"></span><span id="heroRight">Drop 01 — Live</span></div>
   <div class="hint mono">move to reveal</div>
   <div class="hero-copy">
     <h1>Darkness reveals<br><em>what light conceals.</em></h1>
@@ -1134,7 +1133,6 @@ function renderLive(){
   $('faqDelivery').textContent = `We ship to every governorate in Egypt for ${ship ? fmt(ship) : 'free'}. Cairo and Giza take 2–3 days, other cities 3–5 days. You pay cash on delivery.`;
   $('faqOrder').textContent = `Add pieces to your bag, press “Send order” and fill in your details. Your order goes straight to us ${WHATSAPP ? 'on WhatsApp' : 'in our Instagram DMs'}, and we confirm it with you there.`;
   $('sizeBody').innerHTML = (SETTINGS.sizeChart||[]).map(r => `<tr><td>${e(r.size)}</td><td>${e(r.chest)}</td><td>${e(r.length)}</td><td>${e(r.sleeve)}</td><td>${e(r.height)}</td></tr>`).join('');
-  [['heroLeft',SETTINGS.heroLeft],['heroRight',SETTINGS.heroRight]].forEach(([id,t]) => { const el = $(id); el.textContent = t || ''; el.style.visibility = t ? '' : 'hidden'; });
   const left = PRODUCTS.reduce((a,p)=>a+totalStock(p),0);
   $('unitsLeft').textContent = left ? `LIMITED — ${left} LEFT` : 'DROP 01 — SOLD OUT';
 }
