@@ -767,7 +767,7 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
 </div>
 <div class="toast mono" id="toast"></div>
 
-<script src="assets/store.js?v=15"></script>
+<script src="assets/store.js?v=16"></script>
 <script>
 /* ===== Data comes from the shared store (edited in admin.html) ===== */
 const Store = window.VelorStore;
@@ -837,7 +837,7 @@ const fmt = n => 'EGP ' + Math.round(n).toLocaleString('en-US');
 const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const grid = document.getElementById('grid');
 // flip to the back only when there is a back to show (drawn placeholder, or both photos)
-function canFlip(p){ return !Store.hasPhoto(p) || !!(Store.photo(p,'front') && Store.photo(p,'back')); }
+function canFlip(p){ return !Store.hasPhoto(p) || Store.photos(p).length > 1; }
 function stockOf(p, z){ return p.stock ? (+p.stock[z] || 0) : 99; }
 function totalStock(p){ return Store.SIZES.reduce((a,z)=>a+stockOf(p,z),0); }
 function stockLabel(p){ const t = totalStock(p); return t===0 ? 'Sold out' : t<=8 ? 'Few left' : 'In stock'; }
@@ -1152,16 +1152,15 @@ reconcileBag(); renderGrid(true); renderBag(); renderLive(); renderPayOpts();
 const PV = {el:$('pv'), slider:$('pvSlider'), p:null, n:0};
 function pvViews(p){
   const v = [];
-  if(Store.photo(p,'front')) v.push({label:'Front', html:`<img src="${Store.photo(p,'front')}" alt="${e(p.name)} — front" draggable="false">`});
-  if(Store.photo(p,'back')) v.push({label:'Back', html:`<img src="${Store.photo(p,'back')}" alt="${e(p.name)} — back" draggable="false">`});
+  Store.photos(p).forEach((src, i) => v.push({label:'', html:`<img src="${src}" alt="${e(p.name)} — photo ${i+1}" draggable="false">`}));
   if(!v.length){ v.push({label:'Front', html:Store.garment(p,'front')}); v.push({label:'Back', html:Store.garment(p,'back')}); }
   return v;
 }
 function openViewer(id, size){
   const p = product(id); if(!p) return;
   PV.p = p; const views = pvViews(p); PV.n = views.length; PV.views = views;
-  PV.slider.innerHTML = views.map(v=>`<figure>${v.html}<figcaption>${v.label}</figcaption></figure>`).join('');
-  $('pvDots').innerHTML = PV.n > 1 ? views.map((v,i)=>`<button data-i="${i}" aria-label="${v.label}"></button>`).join('') : '';
+  PV.slider.innerHTML = views.map(v=>`<figure>${v.html}${v.label?`<figcaption>${v.label}</figcaption>`:''}</figure>`).join('');
+  $('pvDots').innerHTML = PV.n > 1 ? views.map((v,i)=>`<button data-i="${i}" aria-label="Photo ${i+1}"></button>`).join('') : '';
   pvInfo(size);
   PV.el.hidden = false;
   PV.slider.style.scrollBehavior = 'auto'; PV.slider.scrollLeft = 0; PV.slider.style.scrollBehavior = '';

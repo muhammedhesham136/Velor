@@ -7,7 +7,7 @@
   const DEFAULT_PRODUCTS = [
     {id:"siren", name:"Siren Hoodie", price:1200, tag:"Drop 01", type:"hoodie", visible:true,
      note:"Black heavyweight hoodie. The siren emblem across the back, the medusa mark over the heart, the thorn and the horned V on the sleeves.",
-     images:{front:"assets/hoodie-front.jpg", back:"assets/hoodie-back.jpg"},
+     photos:["assets/hoodie-front.jpg","assets/hoodie-back.jpg"],
      front:[], back:[], stock:{S:10,M:15,L:15,XL:10}},
   ];
   const CATALOG_VERSION = 2;   // bump when the default line-up changes, so old browsers pick it up
@@ -59,17 +59,21 @@
     onSale(p){ return !!(p.saleOn && +p.salePrice > 0 && +p.salePrice < +p.price); },
     price(p){ return this.onSale(p) ? +p.salePrice : +p.price; },
     salePercent(p){ return this.onSale(p) ? Math.round((1 - p.salePrice / p.price) * 100) : 0; },
-    /* photo for a side, or null */
-    photo(p, side){ return (p.images && p.images[side]) || null; },
-    hasPhoto(p){ return !!(p.images && (p.images.front || p.images.back)); },
-    /* what to show for a side: the real photo if there is one, else the drawn placeholder */
+    /* all of a product's photos, in order (the first is the cover). Older products stored {front, back}. */
+    photos(p){
+      if(Array.isArray(p.photos)) return p.photos.filter(Boolean);
+      return p.images ? [p.images.front, p.images.back].filter(Boolean) : [];
+    },
+    photo(p, side){ const a = this.photos(p); return (side === 'back' ? a[1] : a[0]) || null; },
+    hasPhoto(p){ return this.photos(p).length > 0; },
+    /* what to show for a side: a real photo if there is one, else the drawn placeholder */
     visual(p, side){
-      const src = this.photo(p, side) || (side==='front' ? this.photo(p,'back') : null);
-      if(src) return `<img class="photo-img" src="${src}" alt="${String(p.name||'').replace(/[<>"&]/g,'')} — ${side}" loading="lazy" decoding="async">`;
+      const a = this.photos(p), src = side === 'back' ? a[1] : a[0];
+      if(src) return `<img class="photo-img" src="${src}" alt="${String(p.name||'').replace(/[<>"&]/g,'')} — photo ${side==='back'?2:1}" loading="lazy" decoding="async">`;
       return garment(p, side);
     },
     /* shrink an uploaded image so it fits in browser storage */
-    compressImage(file, max=1100, quality=.82){
+    compressImage(file, max=1000, quality=.78){
       return new Promise((res, rej) => {
         const url = URL.createObjectURL(file), img = new Image();
         img.onload = () => {

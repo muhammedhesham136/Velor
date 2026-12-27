@@ -152,21 +152,24 @@ td .muted{color:var(--dim);font-size:12.5px}
 /* products */
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
 .pcard{padding:0;overflow:hidden;display:flex;flex-direction:column}
-.pcard .prev{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 16px 0}
-.slot{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;cursor:pointer;border:1.5px dashed rgba(230,223,213,.18);background:radial-gradient(circle at 50% 40%,rgba(41,37,56,.6),transparent 75%),#111014;transition:border-color .25s,box-shadow .25s}
-.slot:hover,.slot.over{border-color:var(--glow);box-shadow:0 0 0 3px var(--glow-dim)}
-.slot.has{border-style:solid;border-color:var(--line-2)}
-.slot img{width:100%;height:100%;object-fit:cover;display:block}
-.slot-empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:var(--dim);font-size:12px;text-align:center;line-height:1.35}
-.slot-empty svg{width:30px;height:30px}
-.slot:hover .slot-empty{color:var(--glow)}
-.slot-label{position:absolute;left:8px;bottom:8px;padding:3px 7px;border-radius:6px;background:rgba(14,13,16,.75);color:var(--linen);font-size:9px;backdrop-filter:blur(4px)}
-.slot-rm{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(14,13,16,.8);border:1px solid var(--line-2);color:var(--linen);font-size:12px;opacity:0;transition:.2s}
-.slot:hover .slot-rm{opacity:1}
-.slot-rm:hover{background:var(--s-cancelled);color:var(--black);border-color:var(--s-cancelled)}
-.slot.busy{pointer-events:none}
-.slot.busy::after{content:"Saving…";position:absolute;inset:0;display:grid;place-items:center;background:rgba(14,13,16,.7);color:var(--glow);font-size:12px}
-@media(hover:none){.slot-rm{opacity:1}}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;padding:16px 16px 0}
+.ph-tile{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;border:1px solid var(--line-2);background:#0b0a0d}
+.ph-tile img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ph-n{position:absolute;left:6px;top:6px;padding:2px 7px;border-radius:999px;background:rgba(14,13,16,.78);color:var(--linen);font-family:var(--mono);font-size:10px;backdrop-filter:blur(4px)}
+.ph-tile.cover{border-color:rgba(111,242,232,.55);box-shadow:0 0 0 1px rgba(111,242,232,.25)}
+.ph-tile.cover .ph-n{background:linear-gradient(180deg,#dcfffb,#6FF2E8 50%,#33c2b8);color:var(--black);font-weight:700}
+.ph-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:4px;padding:6px;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent);opacity:0;transition:opacity .2s}
+.ph-tile:hover .ph-bar,.ph-tile:focus-within .ph-bar{opacity:1}
+.ph-bar button{width:26px;height:26px;border-radius:50%;background:rgba(14,13,16,.85);border:1px solid var(--line-2);color:var(--linen);font-size:12px;line-height:1;padding:0;display:grid;place-items:center}
+.ph-bar button:hover{border-color:var(--glow);color:var(--glow)}
+.ph-bar button[data-rm]:hover{background:var(--s-cancelled);border-color:var(--s-cancelled);color:var(--black)}
+.ph-bar button:disabled{opacity:.25;pointer-events:none}
+.ph-add{aspect-ratio:4/5;border-radius:12px;cursor:pointer;border:1.5px dashed rgba(230,223,213,.22);display:grid;place-content:center;justify-items:center;gap:6px;color:var(--dim);font-size:12px;text-align:center;line-height:1.3;transition:border-color .25s,color .25s,box-shadow .25s;background:#111014}
+.ph-add svg{width:24px;height:24px}
+.ph-add:hover,.photos.over .ph-add{border-color:var(--glow);color:var(--glow);box-shadow:0 0 0 3px var(--glow-dim)}
+.photos.busy{opacity:.6;pointer-events:none}
+.ph-note{padding:8px 16px 0;color:var(--dim);font-size:12px}
+@media(hover:none){.ph-bar{opacity:1}}
 .pcard .body{padding:16px;display:grid;gap:12px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stock-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -414,7 +417,7 @@ body.drawer-open .drawer{transform:none}
 <aside class="drawer" id="drawer" aria-label="Order details"><header><span class="mono" id="dTitle">Order</span><button class="btn ghost sm" id="dClose">Close ✕</button></header><div class="content" id="dContent"></div><footer id="dFoot"></footer></aside>
 <div class="toast" id="toast"></div>
 
-<script src="assets/store.js?v=15"></script>
+<script src="assets/store.js?v=16"></script>
 <script>
 const S = window.VelorStore, $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -658,7 +661,7 @@ function renderProducts(){
   const ps = S.products();
   $('pgrid').innerHTML = ps.map((p,idx) => `
     <form class="panel pcard" data-i="${idx}">
-      <div class="prev">${['front','back'].map(side => slotHTML(p, side)).join('')}</div>
+      <div class="photos" data-i="${idx}">${photosHTML(p)}</div><div class="ph-note" data-note>${photoNote(p)}</div>
       <div class="body">
         <div class="row2"><div class="field"><label class="mono">Name</label><input class="inp" name="name" value="${esc(p.name)}" required></div>
         <div class="field"><label class="mono">Price (EGP)</label><input class="inp" name="price" type="number" min="0" value="${p.price}" required></div></div>
@@ -705,40 +708,45 @@ $('pgrid').addEventListener('input', ev => {
   const t = f.querySelector('.disc-pct'); t.textContent = discText(f.elements.price.value, f.elements.salePrice.value, on);
   t.classList.toggle('bad', on && !(+f.elements.salePrice.value > 0 && +f.elements.salePrice.value < +f.elements.price.value));
 });
-/* ===== Product photos ===== */
-function slotHTML(p, side){
-  const src = S.photo(p, side), label = side==='front' ? 'Front photo' : 'Back photo';
-  return `<div class="slot ${src?'has':''}" data-side="${side}">
-    ${src ? `<img src="${src}" alt="${esc(p.name)} ${side}">`
-          : `<div class="slot-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Drop or click<br>to add</span></div>`}
-    <input type="file" accept="image/*" hidden data-up="${side}">
-    ${src ? `<button type="button" class="slot-rm" data-rm="${side}" aria-label="Remove ${side} photo">✕</button>` : ''}
-    <span class="slot-label mono">${label}</span>
-  </div>`;
+/* ===== Product photos: add as many as you like, first one is the cover ===== */
+const ADD_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>';
+function photosHTML(p){
+  const ph = S.photos(p);
+  return ph.map((src, k) => `<div class="ph-tile ${k===0?'cover':''}" data-k="${k}"><img src="${src}" alt="${esc(p.name)} photo ${k+1}"><span class="ph-n">${k===0?'Cover':k+1}</span>
+      <div class="ph-bar"><button type="button" data-mv="-1" aria-label="Move earlier" ${k===0?'disabled':''}>←</button><button type="button" data-rm aria-label="Remove photo">✕</button><button type="button" data-mv="1" aria-label="Move later" ${k===ph.length-1?'disabled':''}>→</button></div></div>`).join('')
+    + `<label class="ph-add">${ADD_SVG}<span>${ph.length ? 'Add more' : 'Add photos'}<br>click or drop</span><input type="file" accept="image/*" multiple hidden data-up></label>`;
 }
-async function setPhoto(form, side, file){
-  if(!file || !file.type.startsWith('image/')){ toast('Please choose an image file'); return; }
-  const i = +form.dataset.i, slot = form.querySelector(`.slot[data-side=${side}]`);
-  slot.classList.add('busy');
-  try {
-    const data = await S.compressImage(file);
-    const ps = S.products(); ps[i].images = Object.assign({}, ps[i].images, {[side]: data});
-    if(!S.saveProducts(ps)){ toast('Storage is full — remove some photos first'); slot.classList.remove('busy'); return; }
-    slot.outerHTML = slotHTML(ps[i], side);
-    toast(`${side==='front'?'Front':'Back'} photo saved`);
-  } catch(err){ toast('Could not read that image'); slot.classList.remove('busy'); }
+const photoNote = p => { const n = S.photos(p).length; return n ? `${n} photo${n===1?'':'s'} · the first is the cover · hover a photo to move or remove it` : 'No photos yet — the store shows a drawing until you add some'; };
+function refreshPhotos(form, p){ form.querySelector('.photos').innerHTML = photosHTML(p); form.querySelector('[data-note]').textContent = photoNote(p); }
+/* old products kept {front, back}; switch them to the list the first time they are edited */
+function listFor(p){ if(!Array.isArray(p.photos)) p.photos = S.photos(p); delete p.images; return p.photos; }
+async function addPhotos(form, files){
+  files = [...files].filter(f => f.type.startsWith('image/'));
+  if(!files.length){ toast('Please choose image files'); return; }
+  const i = +form.dataset.i, box = form.querySelector('.photos'); box.classList.add('busy');
+  let added = 0, full = false, bad = 0;
+  for(const f of files){
+    try {
+      const data = await S.compressImage(f);
+      const ps = S.products(), list = listFor(ps[i]); list.push(data);
+      if(!S.saveProducts(ps)){ full = true; break; }
+      added++; refreshPhotos(form, ps[i]); box.classList.add('busy');
+    } catch(err){ bad++; }
+  }
+  box.classList.remove('busy');
+  toast(full ? `Saved ${added}. Browser storage is full — remove some photos or use the online database` : bad ? `Saved ${added}; ${bad} could not be read` : `${added} photo${added===1?'':'s'} added`);
 }
 $('pgrid').addEventListener('click', e => {
-  const rm = e.target.closest('[data-rm]');
-  if(rm){ e.stopPropagation(); const f = rm.closest('form'), side = rm.dataset.rm, ps = S.products(), p = ps[+f.dataset.i];
-    if(p.images) delete p.images[side]; S.saveProducts(ps); f.querySelector(`.slot[data-side=${side}]`).outerHTML = slotHTML(p, side); toast('Photo removed'); return; }
-  if(e.target.matches('input[type=file]')) return;
-  const slot = e.target.closest('.slot'); if(slot) slot.querySelector('input[type=file]').click();
+  const t = e.target.closest('.ph-tile'); if(!t) return;
+  const form = t.closest('form'), k = +t.dataset.k, ps = S.products(), p = ps[+form.dataset.i], list = listFor(p);
+  if(e.target.closest('[data-rm]')){ list.splice(k,1); }
+  else { const mv = e.target.closest('[data-mv]'); if(!mv) return; const n = k + +mv.dataset.mv; if(n < 0 || n >= list.length) return; [list[k], list[n]] = [list[n], list[k]]; }
+  S.saveProducts(ps); refreshPhotos(form, p);
 });
-$('pgrid').addEventListener('change', e => { const up = e.target.closest('[data-up]'); if(up) setPhoto(up.closest('form'), up.dataset.up, up.files[0]); });
-$('pgrid').addEventListener('dragover', e => { const s = e.target.closest('.slot'); if(s){ e.preventDefault(); s.classList.add('over'); } });
-$('pgrid').addEventListener('dragleave', e => { const s = e.target.closest('.slot'); if(s) s.classList.remove('over'); });
-$('pgrid').addEventListener('drop', e => { const s = e.target.closest('.slot'); if(!s) return; e.preventDefault(); s.classList.remove('over'); setPhoto(s.closest('form'), s.dataset.side, e.dataTransfer.files[0]); });
+$('pgrid').addEventListener('change', e => { const up = e.target.closest('input[data-up]'); if(!up) return; addPhotos(up.closest('form'), up.files); up.value = ''; });
+$('pgrid').addEventListener('dragover', e => { const z = e.target.closest('.photos'); if(z && [...(e.dataTransfer?.types||[])].includes('Files')){ e.preventDefault(); z.classList.add('over'); } });
+$('pgrid').addEventListener('dragleave', e => { const z = e.target.closest('.photos'); if(z && !z.contains(e.relatedTarget)) z.classList.remove('over'); });
+$('pgrid').addEventListener('drop', e => { const z = e.target.closest('.photos'); if(!z) return; e.preventDefault(); z.classList.remove('over'); addPhotos(z.closest('form'), e.dataTransfer.files); });
 $('addProduct').onclick = () => {
   const ps = S.products();
   ps.unshift({id:'p'+Date.now().toString(36), name:'New piece', price:1200, note:'Describe the piece.', tag:'New', type:'hoodie', front:['chest'], back:['sigil'], visible:false, stock:{S:0,M:0,L:0,XL:0}});
