@@ -316,6 +316,8 @@ body.bag-open .drawer{transform:none}
 .pay-opt:has(input:checked){border-color:rgba(111,242,232,.6);box-shadow:inset 0 0 16px var(--glow-dim),0 0 18px -6px var(--glow-soft)}
 .pay-opt:has(input:checked) svg,.pay-opt:has(input:checked) b{color:var(--glow)}
 .pay-opt:has(input:focus-visible){outline:2px solid var(--glow);outline-offset:2px}
+.pay-opts.one .pay-tiles{display:none}
+.pay-opts.one .pay-head .mono{display:none}
 .pay-sub{font-size:14px;color:var(--linen-300);min-height:1.3em}
 .pay-box{width:100%;display:grid;gap:10px;padding:16px;border-radius:14px;text-align:left;border:1px solid rgba(111,242,232,.35);background:linear-gradient(180deg,rgba(111,242,232,.07),rgba(111,242,232,.02))}
 .pay-box[hidden]{display:none}
@@ -767,7 +769,7 @@ nav.solid{background:linear-gradient(180deg,rgba(40,38,46,.75),rgba(14,13,16,.7)
 </div>
 <div class="toast mono" id="toast"></div>
 
-<script src="assets/store.js?v=17"></script>
+<script src="assets/store.js?v=18"></script>
 <script>
 /* ===== Data comes from the shared store (edited in admin.html) ===== */
 const Store = window.VelorStore;
@@ -943,7 +945,7 @@ function renderPayOpts(){
   box.innerHTML = `<div class="pay-head"><span class="mono">Pay with</span></div>
     <div class="pay-tiles">${ms.map(m => `<label class="pay-opt"><input type="radio" name="pay" form="checkoutForm" value="${m.id}" ${m.id===pick?'checked':''}>${PAY_ICON[m.id]||''}<b>${e(m.short)}</b></label>`).join('')}</div>
     <div class="pay-sub" id="paySub"></div>`;
-  box.hidden = !bag.length;
+  box.hidden = !bag.length; box.classList.toggle('one', ms.length === 1);
   paySub();
 }
 function paySub(){ const m = Store.payMethods(SETTINGS).find(x => x.id === $('payOpts').querySelector('input:checked')?.value); if(m) $('paySub').textContent = m.label + ' — ' + m.sub.charAt(0).toLowerCase() + m.sub.slice(1); }

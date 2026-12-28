@@ -22,7 +22,7 @@
   const DEFAULT_SETTINGS = {
     whatsapp:"", instagram:"ve1_or", tiktok:"ve1or.eg", shipping:70, adminPin:"1666",
     heroLeft:"VELOR / EST. 2025", heroRight:"Drop 01 — Live", googleClientId:"",
-    payCod:true, payInstapay:"", payInstapayLink:"", payWalletName:"Vodafone Cash", payWallet:"", payBankName:"", payBankHolder:"", payIban:""
+    payCod:true, payInstapayOn:true, payWalletOn:true, payBankOn:true, payInstapay:"", payInstapayLink:"", payWalletName:"Vodafone Cash", payWallet:"", payBankName:"", payBankHolder:"", payIban:""
   };
 
   const STATUSES = ['new','confirmed','shipped','delivered','cancelled'];
@@ -126,9 +126,10 @@
     payMethods(st){
       st = st || this.settings(); const m = [];
       if(st.payCod !== false) m.push({id:'cod', label:'Cash on delivery', short:'Cash', sub:'Pay the courier when your order arrives'});
-      m.push({id:'instapay', label:'InstaPay', short:'InstaPay', sub:'Transfer now and send us the screenshot', ready:!!(st.payInstapay || st.payInstapayLink)});
-      m.push({id:'wallet', label:st.payWalletName || 'Vodafone Cash', short:'Wallet', sub:'Transfer from your wallet and send us the screenshot', ready:!!st.payWallet});
-      if(st.payIban) m.push({id:'bank', label:'Bank transfer', short:'Bank', sub:'Transfer and send us the screenshot', ready:true});
+      if(st.payInstapayOn !== false) m.push({id:'instapay', label:'InstaPay', short:'InstaPay', sub:'Transfer now and send us the screenshot', ready:!!(st.payInstapay || st.payInstapayLink)});
+      if(st.payWalletOn !== false) m.push({id:'wallet', label:st.payWalletName || 'Vodafone Cash', short:'Wallet', sub:'Transfer from your wallet and send us the screenshot', ready:!!st.payWallet});
+      if(st.payBankOn !== false && st.payIban) m.push({id:'bank', label:'Bank transfer', short:'Bank', sub:'Transfer and send us the screenshot', ready:true});
+      if(!m.length) m.push({id:'cod', label:'Cash on delivery', short:'Cash', sub:'Pay the courier when your order arrives'});   // never leave customers with no way to pay
       return m;
     },
     payLabel(o){ const m = (o.payment||{}).method || 'cod'; return {cod:'Cash on delivery', instapay:'InstaPay', wallet:this.settings().payWalletName || 'Wallet', bank:'Bank transfer'}[m] || m; },
