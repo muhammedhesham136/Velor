@@ -92,8 +92,7 @@
     settings(){ const s = Object.assign(clone(DEFAULT_SETTINGS), read(K.s, {})); delete s.marquee; if(!Array.isArray(s.sizeChart) || !s.sizeChart.length) s.sizeChart = clone(DEFAULT_SIZES); return s; },
     saveSettings(s){ write(K.s, s); },
     orders(){
-      if(!read(K.seeded,false)){ write(K.o, demoOrders(this.products())); write(K.seeded,true); }
-      return read(K.o, []);
+      return read(K.o, []);   // new browsers start with no orders (old sample orders can be removed in Settings)
     },
     saveOrders(o){ write(K.o, o); },
     addOrder(order){
