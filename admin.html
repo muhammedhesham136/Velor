@@ -386,10 +386,11 @@ body.drawer-open .drawer{transform:none}
         </div>
       </div>
       <form class="panel" id="authForm" style="margin-top:16px;display:grid;gap:14px">
-        <div class="ph" style="margin:0"><h3>Customer sign-in</h3><span class="mono">Google · TikTok</span></div>
+        <div class="ph" style="margin:0"><h3>Customer profiles</h3><span class="mono">Sign up · Log in · Google · TikTok</span></div>
+        <label class="toggle"><input type="checkbox" name="profilesOn"> Show the profile button (sign up / log in) on the website</label>
         <div class="field"><label class="mono">Google Client ID</label><input class="inp" name="googleClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" spellcheck="false"></div>
         <p style="color:var(--muted);font-size:13px;line-height:1.6">Turns on real “Sign up / Log in with Google”. Create it at console.cloud.google.com → APIs &amp; Services → Credentials → OAuth client ID (Web application). Add <b style="color:var(--linen)">https://muhammedhesham136.github.io</b> under Authorized JavaScript origins.<br>TikTok sign-in needs the secure server (online database) — its button tells customers it's coming soon until then.</p>
-        <div><button class="btn" type="submit">Save sign-in settings</button></div>
+        <div><button class="btn" type="submit">Save profile settings</button></div>
       </form>
       <form class="panel" id="payForm" style="margin-top:16px;display:grid;gap:14px">
         <div class="ph" style="margin:0"><h3>Payment methods</h3><span class="mono">Switch each one on or off for the website</span></div>
@@ -439,7 +440,7 @@ body.drawer-open .drawer{transform:none}
 <aside class="drawer" id="drawer" aria-label="Order details"><header><span class="mono" id="dTitle">Order</span><button class="btn ghost sm" id="dClose">Close ✕</button></header><div class="content" id="dContent"></div><footer id="dFoot"></footer></aside>
 <div class="toast" id="toast"></div>
 
-<script src="assets/store.js?v=18"></script>
+<script src="assets/store.js?v=20"></script>
 <script>
 const S = window.VelorStore, $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -789,11 +790,11 @@ $('sizeForm').onsubmit = e => {
 };
 
 /* ===== Customer sign-in ===== */
-function renderAuth(){ $('authForm').elements.googleClientId.value = S.settings().googleClientId || ''; }
+function renderAuth(){ const s = S.settings(), f = $('authForm'); f.elements.googleClientId.value = s.googleClientId || ''; f.elements.profilesOn.checked = !!s.profilesOn; }
 $('authForm').onsubmit = e => {
   e.preventDefault(); const v = e.target.elements.googleClientId.value.trim();
   if(v && !/\.apps\.googleusercontent\.com$/.test(v)){ toast('That doesn’t look like a Google Client ID'); return; }
-  const s = S.settings(); s.googleClientId = v; S.saveSettings(s); renderAuth(); toast(v ? 'Google sign-in is on' : 'Google sign-in is off');
+  const s = S.settings(); s.googleClientId = v; s.profilesOn = e.target.elements.profilesOn.checked; S.saveSettings(s); renderAuth(); toast(s.profilesOn ? 'Profiles are on' : 'Profiles are off — the profile button is hidden');
 };
 
 /* ===== Payment methods ===== */

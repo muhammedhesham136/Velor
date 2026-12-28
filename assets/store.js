@@ -22,7 +22,7 @@
   const DEFAULT_SETTINGS = {
     whatsapp:"", instagram:"ve1_or", tiktok:"ve1or.eg", shipping:70, adminPin:"1666",
     heroLeft:"VELOR / EST. 2025", heroRight:"Drop 01 — Live", googleClientId:"",
-    payCod:true, payInstapayOn:true, payWalletOn:true, payBankOn:true, payInstapay:"", payInstapayLink:"", payWalletName:"Vodafone Cash", payWallet:"", payBankName:"", payBankHolder:"", payIban:""
+    profilesOn:false, payCod:true, payInstapayOn:true, payWalletOn:true, payBankOn:true, payInstapay:"", payInstapayLink:"", payWalletName:"Vodafone Cash", payWallet:"", payBankName:"", payBankHolder:"", payIban:""
   };
 
   const STATUSES = ['new','confirmed','shipped','delivered','cancelled'];
