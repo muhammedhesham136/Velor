@@ -440,7 +440,7 @@ body.drawer-open .drawer{transform:none}
 <aside class="drawer" id="drawer" aria-label="Order details"><header><span class="mono" id="dTitle">Order</span><button class="btn ghost sm" id="dClose">Close ✕</button></header><div class="content" id="dContent"></div><footer id="dFoot"></footer></aside>
 <div class="toast" id="toast"></div>
 
-<script src="assets/store.js?v=21"></script>
+<script src="assets/store.js?v=23"></script>
 <script>
 const S = window.VelorStore, $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -612,7 +612,7 @@ function renderCrm(){
   $('crmTabs').innerHTML = [['all','All'],['lead','Leads'],['customer','Customers'],['vip','VIP'],['news','Wants drop alerts']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===crmTab}">${l}<span>${counts[k]}</span></button>`).join('');
   const q = crmQ.toLowerCase();
   const list = all.filter(c => (crmTab==='all' || (crmTab==='news' ? c.newsletter : c.stageAuto===crmTab)) && (!q || [c.name,c.phone,c.email,c.instagram,c.city].join(' ').toLowerCase().includes(q)));
-  $('crmBody').innerHTML = list.map(c => `<tr data-cid="${esc(c.id)}"><td>${esc(c.name||'—')}${c.demo?'<span class="demo-tag">DEMO</span>':''}<div class="muted">${esc(c.city||'')}</div></td>
+  $('crmBody').innerHTML = list.map(c => `<tr data-cid="${esc(c.id)}"><td>${esc(c.name||'—')}${c.demo?'<span class="demo-tag">DEMO</span>':''}<div class="muted">${esc([c.city,c.address].filter(Boolean).join(' · '))}</div></td>
     <td>${esc(c.phone||'')}<div class="muted">${esc(c.email||'')}${c.instagram?` · @${esc(c.instagram)}`:''}</div></td>
     <td>${SOURCE[c.source]||esc(c.source)}${c.newsletter?' <span class="mono" style="color:var(--glow)" title="Wants drop alerts">✦</span>':''}</td>
     <td>${dateStr(c.signedUp||c.created)}</td><td class="num">${c.orders}</td><td class="num">${c.spent?fmt(c.spent):'—'}</td><td><span class="mono" style="color:${S.completion(c).pct===100?'var(--s-delivered)':'var(--muted)'}">${S.completion(c).pct}%</span></td><td>${stagePill(c)}</td></tr>`).join('') || `<tr><td colspan="8" class="empty">No one here yet — profiles from the store appear here</td></tr>`;

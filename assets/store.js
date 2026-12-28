@@ -22,7 +22,7 @@
   const DEFAULT_SETTINGS = {
     whatsapp:"", instagram:"ve1_or", tiktok:"ve1or.eg", shipping:70, adminPin:"1666",
     heroLeft:"VELOR / EST. 2025", heroRight:"Drop 01 — Live", googleClientId:"",
-    profilesOn:false, payCod:true, payInstapayOn:true, payWalletOn:true, payBankOn:true, payInstapay:"", payInstapayLink:"", payWalletName:"Vodafone Cash", payWallet:"", payBankName:"", payBankHolder:"", payIban:""
+    profilesOn:false, payCod:true, payInstapayOn:false, payWalletOn:false, payBankOn:false, payInstapay:"", payInstapayLink:"", payWalletName:"Vodafone Cash", payWallet:"", payBankName:"", payBankHolder:"", payIban:""
   };
 
   const STATUSES = ['new','confirmed','shipped','delivered','cancelled'];
@@ -103,7 +103,7 @@
       order.payment = {method:m, status: m === 'cod' ? 'cod' : 'awaiting'};
       all.unshift(order); this.saveOrders(all);
       this.adjustStock(order.items, -1);
-      this.upsertCustomer({id:order.customerId, name:order.name, phone:order.phone, city:order.city, source:'order'});
+      this.upsertCustomer({id:order.customerId, name:order.name, phone:order.phone, city:order.city, address:order.address, source:'order'});   // every checkout feeds the Customers CRM
       return order;
     },
     /* sign -1 takes pieces out of stock, +1 puts them back (e.g. cancelled order) */
@@ -161,7 +161,9 @@
       const byPhone = p => people.find(c => c.phone && c.phone === p);
       orders.forEach(o => {
         const ph = this.normPhone(o.phone); let c = byPhone(ph);
-        if(!c){ c = {id:'O'+ph, name:o.name, phone:ph, city:o.city, created:o.ts, stage:'lead', source:'order', notes:'', demo:o.demo}; people.push(c); }
+        if(!c){ c = {id:'O'+ph, name:o.name, phone:ph, city:o.city, address:o.address, created:o.ts, stage:'lead', source:'order', notes:'', demo:o.demo}; people.push(c); }
+        if(!c.address && o.address) c.address = o.address;   // newest order first, so this is the latest address
+        if(!c.city && o.city) c.city = o.city;
         c.orders = (c.orders||0) + 1;
         if(o.status !== 'cancelled') c.spent = (c.spent||0) + this.total(o);
         c.lastOrder = Math.max(c.lastOrder||0, o.ts); c.created = Math.min(c.created||o.ts, o.ts);
